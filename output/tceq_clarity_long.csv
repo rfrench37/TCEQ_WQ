@@ -1,0 +1,240 @@
+station_id,date,period,parameter,value,n_values
+TCEQMAIN-13400,2016-02-10,before_2022,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-13400,2016-02-10,before_2022,Total suspended solids,14.0000,1
+TCEQMAIN-13400,2016-06-23,before_2022,Depth; Secchi disk depth,.3500,1
+TCEQMAIN-13400,2016-06-23,before_2022,Total suspended solids,84.0000,1
+TCEQMAIN-13400,2016-10-05,before_2022,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-13400,2016-10-05,before_2022,Total suspended solids,16.0000,1
+TCEQMAIN-13400,2017-02-16,before_2022,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-13400,2017-02-16,before_2022,Total suspended solids,20.0000,1
+TCEQMAIN-13400,2017-05-31,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13400,2017-05-31,before_2022,Total suspended solids,14.0000,1
+TCEQMAIN-13400,2017-07-27,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13400,2017-07-27,before_2022,Total suspended solids,32.0000,1
+TCEQMAIN-13400,2018-03-01,before_2022,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-13400,2018-03-01,before_2022,Total suspended solids,171.0000,1
+TCEQMAIN-13400,2018-05-24,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-13400,2018-05-24,before_2022,Total suspended solids,23.0000,1
+TCEQMAIN-13400,2018-11-28,before_2022,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-13400,2018-11-28,before_2022,Total suspended solids,9.0000,1
+TCEQMAIN-13400,2019-02-25,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13400,2019-02-25,before_2022,Total suspended solids,24.0000,1
+TCEQMAIN-13400,2019-06-25,before_2022,Depth; Secchi disk depth,.3500,1
+TCEQMAIN-13400,2019-06-25,before_2022,Total suspended solids,55.0000,1
+TCEQMAIN-13400,2019-11-19,before_2022,Total suspended solids,12.0000,1
+TCEQMAIN-13400,2020-01-23,before_2022,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-13400,2020-01-23,before_2022,Total suspended solids,14.0000,1
+TCEQMAIN-13400,2021-11-17,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-13400,2021-11-17,before_2022,Total suspended solids,31.0000,1
+TCEQMAIN-13400,2022-02-10,2022_onward,Depth; Secchi disk depth,1.4000,1
+TCEQMAIN-13400,2022-02-10,2022_onward,Total suspended solids,15.0000,1
+TCEQMAIN-13400,2022-08-18,2022_onward,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-13400,2023-01-04,2022_onward,Total suspended solids,5.0000,1
+TCEQMAIN-13400,2023-05-03,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-13400,2023-05-03,2022_onward,Total suspended solids,23.0000,1
+TCEQMAIN-13400,2023-07-25,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-13400,2023-07-25,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-13400,2023-08-17,2022_onward,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13400,2023-08-17,2022_onward,Total suspended solids,28.0000,1
+TCEQMAIN-13400,2025-05-29,2022_onward,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-13400,2025-05-29,2022_onward,Total suspended solids,33.0000,1
+TCEQMAIN-13400,2025-07-23,2022_onward,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-13400,2025-07-23,2022_onward,Total suspended solids,48.0000,1
+TCEQMAIN-13400,2025-09-11,2022_onward,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-13400,2025-09-11,2022_onward,Total suspended solids,41.0000,1
+TCEQMAIN-13400,2025-12-10,2022_onward,Total suspended solids,15.0000,1
+TCEQMAIN-13400,2026-06-30,2022_onward,Depth; Secchi disk depth,.6000,1
+TCEQMAIN-13400,2026-06-30,2022_onward,Total suspended solids,24.0000,1
+TCEQMAIN-13402,2016-01-28,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-13402,2016-01-28,before_2022,Total suspended solids,8.0000,1
+TCEQMAIN-13402,2016-07-13,before_2022,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-13402,2016-07-13,before_2022,Total suspended solids,24.0000,1
+TCEQMAIN-13402,2016-11-21,before_2022,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-13402,2016-11-21,before_2022,Total suspended solids,16.0000,1
+TCEQMAIN-13402,2017-02-01,before_2022,Depth; Secchi disk depth,2.0000,1
+TCEQMAIN-13402,2017-02-01,before_2022,Total suspended solids,8.0000,1
+TCEQMAIN-13402,2017-04-19,before_2022,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-13402,2017-07-10,before_2022,Depth; Secchi disk depth,1.0000,1
+TCEQMAIN-13402,2017-07-10,before_2022,Total suspended solids,17.0000,1
+TCEQMAIN-13402,2018-01-09,before_2022,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-13402,2018-01-09,before_2022,Total suspended solids,11.0000,1
+TCEQMAIN-13402,2018-05-30,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13402,2018-05-30,before_2022,Total suspended solids,27.0000,1
+TCEQMAIN-13402,2018-11-08,before_2022,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-13402,2018-11-08,before_2022,Total suspended solids,6.0000,1
+TCEQMAIN-13402,2019-03-07,before_2022,Depth; Secchi disk depth,1.1000,1
+TCEQMAIN-13402,2019-03-07,before_2022,Total suspended solids,12.0000,1
+TCEQMAIN-13402,2019-06-10,before_2022,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-13402,2019-06-10,before_2022,Total suspended solids,26.0000,1
+TCEQMAIN-13402,2019-08-06,before_2022,Depth; Secchi disk depth,1.1000,1
+TCEQMAIN-13402,2019-08-06,before_2022,Total suspended solids,16.0000,1
+TCEQMAIN-13402,2019-11-20,before_2022,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-13402,2019-11-20,before_2022,Total suspended solids,13.0000,1
+TCEQMAIN-13402,2020-01-28,before_2022,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-13402,2020-01-28,before_2022,Total suspended solids,23.0000,1
+TCEQMAIN-13402,2021-11-03,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-13402,2021-11-03,before_2022,Total suspended solids,7.0000,1
+TCEQMAIN-13402,2022-02-01,2022_onward,Depth; Secchi disk depth,1.3000,1
+TCEQMAIN-13402,2022-02-01,2022_onward,Total suspended solids,12.0000,1
+TCEQMAIN-13402,2022-06-28,2022_onward,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-13402,2022-06-28,2022_onward,Total suspended solids,15.0000,1
+TCEQMAIN-13402,2022-11-03,2022_onward,Depth; Secchi disk depth,1.5000,1
+TCEQMAIN-13402,2022-11-03,2022_onward,Total suspended solids,16.0000,1
+TCEQMAIN-13402,2023-01-05,2022_onward,Depth; Secchi disk depth,1.9000,1
+TCEQMAIN-13402,2023-01-05,2022_onward,Total suspended solids,12.0000,1
+TCEQMAIN-13402,2023-03-30,2022_onward,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-13402,2023-03-30,2022_onward,Total suspended solids,18.0000,1
+TCEQMAIN-13402,2023-06-21,2022_onward,Depth; Secchi disk depth,.3500,1
+TCEQMAIN-13402,2023-06-21,2022_onward,Total suspended solids,116.0000,1
+TCEQMAIN-13402,2025-02-10,2022_onward,Depth; Secchi disk depth,.8000,1
+TCEQMAIN-13402,2025-02-10,2022_onward,Total suspended solids,32.0000,1
+TCEQMAIN-13402,2025-05-29,2022_onward,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-13402,2025-05-29,2022_onward,Total suspended solids,18.0000,1
+TCEQMAIN-13402,2025-07-29,2022_onward,Depth; Secchi disk depth,.9000,1
+TCEQMAIN-13402,2025-07-29,2022_onward,Total suspended solids,23.0000,1
+TCEQMAIN-13402,2025-10-06,2022_onward,Depth; Secchi disk depth,.9000,1
+TCEQMAIN-13402,2025-10-06,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-13402,2025-12-09,2022_onward,Depth; Secchi disk depth,1.1000,1
+TCEQMAIN-13402,2025-12-09,2022_onward,Total suspended solids,13.0000,1
+TCEQMAIN-13402,2026-07-22,2022_onward,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-13402,2026-07-22,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-14783,2016-03-31,before_2022,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-14783,2016-03-31,before_2022,Total suspended solids,40.0000,1
+TCEQMAIN-14783,2016-06-23,before_2022,Depth; Secchi disk depth,.3500,1
+TCEQMAIN-14783,2016-06-23,before_2022,Total suspended solids,18.0000,1
+TCEQMAIN-14783,2016-10-05,before_2022,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-14783,2016-10-05,before_2022,Total suspended solids,18.0000,1
+TCEQMAIN-14783,2017-02-16,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-14783,2017-02-16,before_2022,Total suspended solids,12.0000,1
+TCEQMAIN-14783,2017-05-31,before_2022,Depth; Secchi disk depth,.0550,1
+TCEQMAIN-14783,2017-05-31,before_2022,Total suspended solids,18.0000,1
+TCEQMAIN-14783,2017-07-27,before_2022,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-14783,2017-07-27,before_2022,Total suspended solids,17.0000,1
+TCEQMAIN-14783,2018-03-01,before_2022,Depth; Secchi disk depth,.1500,1
+TCEQMAIN-14783,2018-03-01,before_2022,Total suspended solids,116.0000,1
+TCEQMAIN-14783,2018-05-24,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-14783,2018-05-24,before_2022,Total suspended solids,22.0000,1
+TCEQMAIN-14783,2018-11-28,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-14783,2018-11-28,before_2022,Total suspended solids,10.0000,1
+TCEQMAIN-14783,2019-02-25,before_2022,Total suspended solids,97.0000,1
+TCEQMAIN-14783,2019-06-25,before_2022,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-14783,2019-06-25,before_2022,Total suspended solids,48.0000,1
+TCEQMAIN-14783,2019-11-19,before_2022,Depth; Secchi disk depth,1.4000,1
+TCEQMAIN-14783,2019-11-19,before_2022,Total suspended solids,19.0000,1
+TCEQMAIN-14783,2020-01-23,before_2022,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-14783,2020-01-23,before_2022,Total suspended solids,21.0000,1
+TCEQMAIN-14783,2021-11-17,before_2022,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-14783,2021-11-17,before_2022,Total suspended solids,38.0000,1
+TCEQMAIN-14783,2022-02-10,2022_onward,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-14783,2022-02-10,2022_onward,Total suspended solids,13.0000,1
+TCEQMAIN-14783,2022-08-18,2022_onward,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-14783,2023-01-04,2022_onward,Total suspended solids,8.0000,1
+TCEQMAIN-14783,2023-03-27,2022_onward,Depth; Secchi disk depth,.0500,1
+TCEQMAIN-14783,2023-03-27,2022_onward,Total suspended solids,77.0000,1
+TCEQMAIN-14783,2023-06-13,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-14783,2023-06-13,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-14783,2023-07-25,2022_onward,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-14783,2023-07-25,2022_onward,Total suspended solids,12.0000,1
+TCEQMAIN-14783,2024-05-21,2022_onward,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-14783,2024-05-21,2022_onward,Total suspended solids,76.0000,1
+TCEQMAIN-14783,2025-06-19,2022_onward,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-14783,2025-06-19,2022_onward,Total suspended solids,23.0000,1
+TCEQMAIN-14783,2025-08-12,2022_onward,Depth; Secchi disk depth,.7000,1
+TCEQMAIN-14783,2025-08-12,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-14783,2025-11-06,2022_onward,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-14783,2025-11-06,2022_onward,Total suspended solids,20.0000,1
+TCEQMAIN-14783,2026-01-12,2022_onward,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-14783,2026-01-12,2022_onward,Total suspended solids,28.0000,1
+TCEQMAIN-14783,2026-04-29,2022_onward,Depth; Secchi disk depth,.6000,1
+TCEQMAIN-14783,2026-04-29,2022_onward,Total suspended solids,39.0000,1
+TCEQMAIN-17692,2016-02-10,before_2022,Depth; Secchi disk depth,.1000,1
+TCEQMAIN-17692,2016-02-10,before_2022,Total suspended solids,16.0000,1
+TCEQMAIN-17692,2016-06-23,before_2022,Total suspended solids,59.0000,1
+TCEQMAIN-17692,2016-10-05,before_2022,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-17692,2016-10-05,before_2022,Total suspended solids,17.0000,1
+TCEQMAIN-17692,2017-02-16,before_2022,Depth; Secchi disk depth,.1500,1
+TCEQMAIN-17692,2017-02-16,before_2022,Total suspended solids,21.0000,1
+TCEQMAIN-17692,2017-05-31,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2017-05-31,before_2022,Total suspended solids,25.0000,1
+TCEQMAIN-17692,2017-07-27,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2017-07-27,before_2022,Total suspended solids,49.0000,1
+TCEQMAIN-17692,2018-03-01,before_2022,Depth; Secchi disk depth,.1500,1
+TCEQMAIN-17692,2018-03-01,before_2022,Total suspended solids,254.0000,1
+TCEQMAIN-17692,2018-05-24,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17692,2018-05-24,before_2022,Total suspended solids,21.0000,1
+TCEQMAIN-17692,2018-11-28,before_2022,Total suspended solids,9.0000,1
+TCEQMAIN-17692,2019-02-25,before_2022,Depth; Secchi disk depth,.3500,1
+TCEQMAIN-17692,2019-02-25,before_2022,Total suspended solids,22.0000,1
+TCEQMAIN-17692,2019-06-25,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2019-06-25,before_2022,Total suspended solids,47.0000,1
+TCEQMAIN-17692,2019-11-19,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-17692,2019-11-19,before_2022,Total suspended solids,14.0000,1
+TCEQMAIN-17692,2020-01-23,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-17692,2020-01-23,before_2022,Total suspended solids,19.0000,1
+TCEQMAIN-17692,2021-11-17,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2021-11-17,before_2022,Total suspended solids,9.0000,1
+TCEQMAIN-17692,2022-02-10,2022_onward,Total suspended solids,13.0000,1
+TCEQMAIN-17692,2022-08-18,2022_onward,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-17692,2023-01-04,2022_onward,Total suspended solids,30.0000,1
+TCEQMAIN-17692,2023-05-03,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17692,2023-05-03,2022_onward,Total suspended solids,24.0000,1
+TCEQMAIN-17692,2023-07-25,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17692,2023-07-25,2022_onward,Total suspended solids,25.0000,1
+TCEQMAIN-17692,2023-08-17,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17692,2023-08-17,2022_onward,Total suspended solids,33.0000,1
+TCEQMAIN-17692,2025-05-29,2022_onward,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2025-05-29,2022_onward,Total suspended solids,28.0000,1
+TCEQMAIN-17692,2025-07-23,2022_onward,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-17692,2025-07-23,2022_onward,Total suspended solids,60.0000,1
+TCEQMAIN-17692,2025-09-11,2022_onward,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17692,2025-09-11,2022_onward,Total suspended solids,34.0000,1
+TCEQMAIN-17692,2025-12-10,2022_onward,Total suspended solids,15.0000,1
+TCEQMAIN-17692,2026-06-30,2022_onward,Depth; Secchi disk depth,.3000,1
+TCEQMAIN-17692,2026-06-30,2022_onward,Total suspended solids,40.0000,1
+TCEQMAIN-17724,2016-03-31,before_2022,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-17724,2016-03-31,before_2022,Total suspended solids,24.0000,1
+TCEQMAIN-17724,2016-06-23,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17724,2016-06-23,before_2022,Total suspended solids,24.0000,1
+TCEQMAIN-17724,2016-10-05,before_2022,Depth; Secchi disk depth,1.3000,1
+TCEQMAIN-17724,2016-10-05,before_2022,Total suspended solids,13.0000,1
+TCEQMAIN-17724,2017-02-16,before_2022,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17724,2017-02-16,before_2022,Total suspended solids,25.0000,1
+TCEQMAIN-17724,2017-05-31,before_2022,Depth; Secchi disk depth,1.2000,1
+TCEQMAIN-17724,2017-07-27,before_2022,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-17724,2017-07-27,before_2022,Total suspended solids,19.0000,1
+TCEQMAIN-17724,2018-03-01,before_2022,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-17724,2018-03-01,before_2022,Total suspended solids,51.0000,1
+TCEQMAIN-17724,2018-05-24,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-17724,2018-05-24,before_2022,Total suspended solids,22.0000,1
+TCEQMAIN-17724,2018-11-28,before_2022,Depth; Secchi disk depth,.8500,1
+TCEQMAIN-17724,2018-11-28,before_2022,Total suspended solids,9.0000,1
+TCEQMAIN-17724,2019-02-25,before_2022,Total suspended solids,15.0000,1
+TCEQMAIN-17724,2019-06-25,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17724,2019-06-25,before_2022,Total suspended solids,41.0000,1
+TCEQMAIN-17724,2019-11-19,before_2022,Depth; Secchi disk depth,1.6000,1
+TCEQMAIN-17724,2019-11-19,before_2022,Total suspended solids,8.0000,1
+TCEQMAIN-17724,2020-01-23,before_2022,Depth; Secchi disk depth,1.1000,1
+TCEQMAIN-17724,2020-01-23,before_2022,Total suspended solids,11.0000,1
+TCEQMAIN-17724,2021-11-17,before_2022,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17724,2021-11-17,before_2022,Total suspended solids,17.0000,1
+TCEQMAIN-17724,2022-02-10,2022_onward,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-17724,2022-02-10,2022_onward,Total suspended solids,13.0000,1
+TCEQMAIN-17724,2022-08-18,2022_onward,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-17724,2023-05-03,2022_onward,Depth; Secchi disk depth,.6500,1
+TCEQMAIN-17724,2023-05-03,2022_onward,Total suspended solids,14.0000,1
+TCEQMAIN-17724,2023-07-25,2022_onward,Depth; Secchi disk depth,.7500,1
+TCEQMAIN-17724,2023-07-25,2022_onward,Total suspended solids,18.0000,1
+TCEQMAIN-17724,2023-08-17,2022_onward,Depth; Secchi disk depth,.4500,1
+TCEQMAIN-17724,2023-08-17,2022_onward,Total suspended solids,19.0000,1
+TCEQMAIN-17724,2024-05-21,2022_onward,Depth; Secchi disk depth,.2500,1
+TCEQMAIN-17724,2024-05-21,2022_onward,Total suspended solids,77.0000,1
+TCEQMAIN-17724,2025-06-02,2022_onward,Depth; Secchi disk depth,1.1000,1
+TCEQMAIN-17724,2025-06-02,2022_onward,Total suspended solids,14.0000,1
+TCEQMAIN-17724,2025-08-12,2022_onward,Depth; Secchi disk depth,.6000,1
+TCEQMAIN-17724,2025-08-12,2022_onward,Total suspended solids,27.0000,1
+TCEQMAIN-17724,2025-11-06,2022_onward,Depth; Secchi disk depth,.9500,1
+TCEQMAIN-17724,2025-11-06,2022_onward,Total suspended solids,14.0000,1
+TCEQMAIN-17724,2026-01-12,2022_onward,Depth; Secchi disk depth,.5500,1
+TCEQMAIN-17724,2026-01-12,2022_onward,Total suspended solids,61.0000,1
+TCEQMAIN-17724,2026-04-29,2022_onward,Depth; Secchi disk depth,.5000,1
+TCEQMAIN-17724,2026-04-29,2022_onward,Total suspended solids,45.0000,1
