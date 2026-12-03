@@ -1,0 +1,178 @@
+---
+title: "Impact of Oyster Aquaculture Permitting on Coastal Bend Water Clarity"
+subtitle: "A Before/After (2022) Analysis of TSS and Secchi Depth"
+author: "Rachel French"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE,
+                      fig.width = 10, fig.height = 5)
+```
+
+# Background
+
+Oyster aquaculture can affect water clarity in two opposing ways: filter
+feeding can _reduce_ suspended solids (increasing clarity), while biodeposition
+can _increase_ local organic/nutrient loading. This analysis tests whether an
+oyster operation permitted in 2022 measurably changed water clarity in the
+Coastal Bend, and whether any change ia dependent on distance from the farm.
+
+# Data and Design
+
+TCEQ surface water quality monitoring, 2016–2026. Five TCEQMAIN estuary
+stations, each with data before and after the 2022 permitting split, ordered
+by distance from the farm [2][3][7].
+
+```{r packages}
+library(tidyverse)
+library(lme4)
+library(broom.mixed)
+dir.create("../results", showWarnings = FALSE)
+```
+
+```{r load}
+clarity <- read_csv("../output/tceq_clarity_wide.csv") %>%
+  rename(tss = total_suspended_solids_mg_per_l, secchi = secchi_depth_m) %>%
+  mutate(date = as.Date(date),
+         period = factor(period, levels = c("before_2022","2022_onward")),
+         month  = as.integer(format(date, "%m")),
+         season = if_else(month %in% 5:10, "wet", "dry"))
+
+station_info <- tibble(
+  station_id = c("TCEQMAIN-17692","TCEQMAIN-13400","TCEQMAIN-17724",
+                 "TCEQMAIN-13402","TCEQMAIN-14783"),
+  dist_km    = c(3.1, 9.9, 13.3, 14.9, 26.0))
+clarity <- left_join(clarity, station_info, by = "station_id")
+```
+
+```{r secchi-qc}
+# Identify low Secchi readings. The two errors are
+# TCEQMAIN-14783 2017-05-31 (0.0550 m) and 2023-03-27 (0.0500 m).
+# NOTE: a < 0.10 cutoff ALSO removes the plausible 0.10 m reading at
+# TCEQMAIN-17692 on 2016-02-10. Use < 0.08 if you want to keep that value.
+clarity <- clarity %>%
+  mutate(secchi_clean = if_else(secchi < 0.10, NA_real_, secchi))
+
+# Confirm removal:
+clarity %>% filter(secchi < 0.10) %>% select(station_id, date, secchi)
+```
+
+# Methods
+
+- Non-parametric before/after tests (Wilcoxon).
+- Mixed-effects models with station random effect and a wet/dry season covariate.
+- TSS log-transformed (right-skewed, storm spikes).
+- BACI interaction `period * dist_km` tests the distance-dependent farm effect.
+
+# Interaction Plots
+
+## TSS
+
+```{r plot-tss}
+clarity %>%
+  filter(!is.na(tss)) %>%
+  mutate(log_tss = log10(tss)) %>%
+  group_by(station_id, dist_km, period) %>%
+  summarize(mean_log = mean(log_tss),
+            se_log   = sd(log_tss) / sqrt(n()),
+            .groups  = "drop") %>%
+  mutate(mean_tss = 10^mean_log,
+         lo = 10^(mean_log - se_log),
+         hi = 10^(mean_log + se_log)) %>%
+  ggplot(aes(x = period, y = mean_tss,
+             color = reorder(station_id, dist_km),
+             group = station_id)) +
+  geom_point() + geom_line() +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.1) +
+  scale_y_log10() +
+  labs(x = "Period (relative to 2022 permitting)",
+       y = "Geometric mean TSS (mg/L, log scale)",
+       color = "Station (near\u2192far)") +
+  theme_classic()
+```
+
+## Secchi
+
+```{r plot-secchi}
+clarity %>%
+  filter(!is.na(secchi_clean)) %>%
+  group_by(station_id, dist_km, period) %>%
+  summarize(mean_secchi = mean(secchi_clean),
+            se = sd(secchi_clean) / sqrt(n()),
+            .groups = "drop") %>%
+  ggplot(aes(period, mean_secchi,
+             color = reorder(station_id, dist_km),
+             group = station_id)) +
+  geom_point() + geom_line() +
+  geom_errorbar(aes(ymin = mean_secchi - se, ymax = mean_secchi + se), width = 0.1) +
+  labs(x = "Period (relative to 2022 permitting)",
+       y = "Mean Secchi depth (m)",
+       color = "Station (near\u2192far)") +
+  theme_classic()
+```
+
+# Before/After Tests
+
+```{r wilcoxon-tests}
+# Non-parametric before/after tests 
+wilcox.test(tss ~ period, data = clarity)           # TSS
+wilcox.test(secchi_clean ~ period, data = clarity)  # Secchi
+```
+
+# Models
+
+```{r models}
+m_secchi <- lmer(secchi_clean ~ period * dist_km + season + (1|station_id),
+                 data = clarity)
+m_tss    <- lmer(log(tss) ~ period * dist_km + season + (1|station_id),
+                 data = clarity)
+summary(m_secchi)
+summary(m_tss)
+
+bind_rows(
+  tidy(m_secchi, effects="fixed") %>% mutate(response="Secchi (m)"),
+  tidy(m_tss,    effects="fixed") %>% mutate(response="log(TSS)")
+) %>% write_csv("../results/model_results_clarity.csv")
+```
+
+```{r model-sample-sizes}
+# How many observations each model actually used (non-missing rows)
+cat("Secchi model n =", nobs(m_secchi), "\n")
+cat("log(TSS) model n =", nobs(m_tss), "\n")
+```
+
+# Results
+
+- **Secchi** (n = 114): `period × dist_km` interaction not significant (t = 0.55);
+  overall period effect null (t = 0.20); wet season significantly lower
+  clarity (t = −2.82).
+- **TSS** (n = 121): `period × dist_km` interaction not significant (t = −0.30);
+  period null (t = 0.34); March/June significantly elevated TSS.
+- Two independent clarity measures agree: no detectable farm effect.
+
+# Conclusions
+
+After accounting for season and station, neither the 2022 permitting nor
+distance from the farm explains water clarity. Apparent patterns in the raw
+interaction plots are driven by storm-season TSS spikes, not aquaculture.
+
+# Limitations
+
+Only 5 stations with sparse, unbalanced sampling; no true control site (a
+distance gradient instead); two Secchi decimal-entry errors removed; genuine
+TSS storm spikes retained. Power to detect a subtle localized effect is limited.
+Additionally, the site was permitted in 2022 but there is no indication of when
+gear or oysters went into the water. This requires further communication with
+the farmers at this site.
+
+# Session Info
+
+```{r session}
+sessionInfo()
+```
