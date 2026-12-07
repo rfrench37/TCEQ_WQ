@@ -93,16 +93,39 @@ long_data <- long_data %>%
       TRUE ~ NA_character_
     ),
     n_values = as.integer(n_values)
-  ) %>%
-  filter(!is.na(parameter_code)) %>%
+  )
+
+if (any(is.na(long_data$parameter_code))) {
+  unknown_parameters <- unique(long_data$parameter[is.na(long_data$parameter_code)])
+  stop(
+    "Unrecognized parameter labels found: ",
+    paste(unknown_parameters, collapse = ", "),
+    call. = FALSE
+  )
+}
+if (any(is.na(long_data$date)) || any(is.na(long_data$period))) {
+  stop("Missing or invalid dates/period labels were found in the long dataset.")
+}
+if (any(!as.character(long_data$period) %in% period_levels)) {
+  stop("Unexpected period labels were found in the long dataset.")
+}
+
+long_data <- long_data %>%
   mutate(
     period = factor(period, levels = period_levels),
     value = as.numeric(value)
-  ) %>%
-  filter(!is.na(date), !is.na(period))
+  )
 
 if (nrow(long_data) == 0) {
-  stop("No recognized TSS or Secchi observations were found in the long file.")
+  stop("No TSS or Secchi observations were found in the long file.")
+}
+duplicate_measurements <- long_data %>%
+  count(station_id, date, period, parameter_code) %>%
+  filter(n > 1)
+if (nrow(duplicate_measurements) > 0) {
+  stop(
+    "Duplicate station/date/period/parameter rows found. Resolve duplicates before building the database."
+  )
 }
 if (any(!long_data$station_id %in% stations$station_id)) {
   stop("The long dataset contains station IDs not listed in this script.")
@@ -241,3 +264,12 @@ for (table_name in DBI::dbListTables(con)) {
   )$n, "\n", sep = "")
 }
 cat("Joined table exported:", flat_file, "\n")
+
+foreign_key_issues <- DBI::dbGetQuery(con, "PRAGMA foreign_key_check")
+if (nrow(foreign_key_issues) > 0) {
+  print(foreign_key_issues)
+  DBI::dbDisconnect(con)
+  stop("Foreign-key validation failed for the SQLite database.")
+}
+cat("Foreign-key validation: passed\n")
+DBI::dbDisconnect(con)
