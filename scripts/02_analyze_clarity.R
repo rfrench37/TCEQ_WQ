@@ -139,17 +139,17 @@ if (any(clarity$tss <= 0, na.rm = TRUE)) {
        call. = FALSE)
 }
 
-cat("Rows after reshaping:", nrow(clarity), "\\n")
-cat("TSS observations:", sum(!is.na(clarity$tss)), "\\n")
+cat("Rows after reshaping:", nrow(clarity), "\n")
+cat("TSS observations:", sum(!is.na(clarity$tss)), "\n")
 cat("Secchi observations before screening:",
-    sum(!is.na(clarity$secchi)), "\\n")
+    sum(!is.na(clarity$secchi)), "\n")
 cat("Secchi observations after screening:",
-    sum(!is.na(clarity$secchi_clean)), "\\n")
+    sum(!is.na(clarity$secchi_clean)), "\n")
 
 secchi_flagged <- clarity %>%
   filter(!is.na(secchi), secchi < 0.10) %>%
   select(station_id, date, secchi)
-cat("\\nSecchi observations below 0.10 m:\\n")
+cat("\nSecchi observations below 0.10 m:\n")
 print(secchi_flagged)
 
 #### 3. Descriptive summaries ####
@@ -271,15 +271,15 @@ m_secchi_season <- lmer(
   data = clarity, na.action = na.omit
 )
 
-cat("\\nTSS period-only model:\\n")
+cat("\nTSS period-only model:\n")
 print(summary(m_tss_period))
-cat("\\nSecchi period-only model:\\n")
+cat("\nSecchi period-only model:\n")
 print(summary(m_secchi_period))
-cat("\\nTSS month-adjusted distance-gradient model:\\n")
+cat("\nTSS month-adjusted distance-gradient model:\n")
 print(summary(m_tss_distance))
-cat("\\nSecchi month-adjusted distance-gradient model:\\n")
+cat("\nSecchi month-adjusted distance-gradient model:\n")
 print(summary(m_secchi_distance))
-cat("\\nSecchi seasonal sensitivity model:\\n")
+cat("\nSecchi seasonal sensitivity model:\n")
 print(summary(m_secchi_season))
 
 #### 7. Export model estimates and sample sizes ####
@@ -314,7 +314,7 @@ model_sample_sizes <- tibble(
 readr::write_csv(model_results, "results/model_results_clarity.csv")
 readr::write_csv(model_sample_sizes, "results/model_sample_sizes.csv")
 
-cat("\\nModel sample sizes:\\n")
+cat("\nModel sample sizes:\n")
 print(model_sample_sizes)
 
-cat("\\nAnalysis complete. Results were written to the existing results/ directory.\\n")
+cat("\nAnalysis complete. Results were written to the existing results/ directory.\n")
