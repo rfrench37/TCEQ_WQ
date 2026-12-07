@@ -51,8 +51,8 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 | `scripts/` | Shell data-cleaning script and R analysis files. |
 | `output/` | Cleaned long- and wide-format datasets, plus intermediate files retained in the repository. |
 | `results/` | Analysis figures, summary tables, and model output. |
-| `documentation/` | Reserved for supplementary project documentation. |
-| `references/` | Reserved for literature and other supporting references. |
+| `documentation/` | Project documentation, including the data dictionary and relational database schema. |
+| `references/` | Literature and other supporting references. |
 
 ### Main project files
 
@@ -63,7 +63,7 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 - `output/tceq_clarity_long.csv` — cleaned observations in long format; this is the input to the current R Markdown analysis and relational database script.
 - `results/` — generated summary tables, model estimates, sample sizes, Wilcoxon results, and figures. Re-run the analysis after changing the input data or model code so the committed result files stay current.
 
-**Relational database documentation:** The schema, table relationships, primary/foreign keys, and field definitions are documented in [documentation/relational_database.md](documentation/relational_database.md) and [documentation/data_dictionary.md](documentation/data_dictionary.md). Run the database script to generate the SQLite database and joined CSV export locally; those generated database files are not committed as source files.
+**Relational database documentation:** The schema, table relationships, primary/foreign keys, and field definitions are documented in [documentation/relational_database.md](documentation/relational_database.md) and [documentation/data_dictionary.md](documentation/data_dictionary.md). The database was successfully built and validated locally: it contains five monitoring stations, two parameters, 128 station-date samples, and 239 measurement records. The foreign-key integrity check passed. Run the database script to generate the SQLite database and joined CSV export locally; those generated database files are not committed to the repository.
 
 ## Data cleaning and preparation
 
@@ -142,7 +142,7 @@ The pooled Wilcoxon rank-sum tests did not show a statistically clear difference
 
 The mixed-effects models provide additional ways to examine the data while accounting for station-level grouping:
 
-- **Period-only models:** the estimated period effect was 0.0158 on the log-TSS scale (t = 0.138) and 0.0730 m for Secchi depth (t = 1.181).
+- **Period-only models:** the estimated period effect was 0.09593 on the log-TSS scale (t = 0.780) and 0.02858 m for Secchi depth (t = 0.483).
 - **Month-adjusted distance-gradient models:** the period-by-distance interaction estimate was -0.00469 for log(TSS) (t = -0.330) and 0.00364 m per km for Secchi depth (t = 0.463). These small t-statistics do not suggest a clear distance-dependent before–after pattern.
 - **Secchi seasonal sensitivity model:** the wet-season estimate was -0.1636 m (t = -2.660), after accounting for period, distance, their interaction, and station-level grouping. The `lme4` output used here reports t-statistics but does not provide fixed-effect p-values by default; this estimate should not be described as statistically significant without a separately specified inferential method.
 
