@@ -1,25 +1,25 @@
-# TCEQ_WQ
+# Impact of Oyster Aquaculture Permitting on Coastal Bend Water Clarity
 
 ## Project overview
 
-This project investigates whether water clarity near a South Texas oyster aquaculture site changed after the site was permitted in 2022, and whether any before/after change varies with distance from the farm.
+This project examines whether water clarity at five Texas Commission on Environmental Quality (TCEQ) monitoring stations in the Coastal Bend of South Texas differed before and after an oyster aquaculture site was permitted in 2022. It also explores whether any before–after pattern varies with each station's distance from the farm.
 
-This is a final project for Dr. Bird's Computation for 21st Century Biologists course at Texas A&M University–Corpus Christi (TAMUCC).
+The project was completed for **Computation for 21st Century Biologists** at **Texas A&M University–Corpus Christi**.
 
-**Research question:** What is the spatial scale of influence that a South Texas oyster farm has on local water quality?
+**Research question:** Did water clarity at nearby Coastal Bend monitoring stations change after the oyster aquaculture site was permitted in 2022, and does the pattern vary with distance from the farm?
 
-The analysis uses two indicators of water clarity:
+The analysis uses two indicators:
 
-- **Total Suspended Solids (TSS; mg/L):** the concentration of suspended material in the water.
-- **Secchi depth (m):** the depth at which a Secchi disk remains visible; greater depth generally indicates clearer water.
+- **Total suspended solids (TSS; mg/L):** the concentration of suspended particles in the water. Higher TSS generally indicates more suspended material.
+- **Secchi depth (m):** the depth at which a Secchi disk is no longer visible. Greater Secchi depth generally indicates clearer water.
 
-The study compares observations collected before 2022 with observations from 2022 onward. The year 2022 is used as the permitting-period split; it should not be interpreted as a confirmed date when farm gear or oysters entered the water.
+The year 2022 is used as the dividing point between the two comparison periods. It represents the permitting period, **not a confirmed date when aquaculture gear or oysters were placed in the water**. The analysis is observational and is intended to identify patterns, not to establish causation.
 
 ## Study area and monitoring stations
 
-Water-quality observations are from five TCEQ monitoring stations in the Coastal Bend, South Texas. Distances are straight-line distances from the farm location (28.114588, -96.946040), obtained from the TPWD Texas COM Site Viewer.
+The study uses five TCEQMAIN estuary monitoring stations selected because they had observations in both periods and could be arranged along a distance gradient from the farm. The farm coordinates used for the distance calculations are 28.114588° N, -96.946040° W. Distances are straight-line distances between the farm location and each monitoring station.
 
-| TCEQ station | Monitoring location | Distance from farm |
+| TCEQ station ID | Monitoring location | Distance from farm |
 |---|---|---:|
 | `TCEQMAIN-17692` | St. Charles Bay NE of Hail Pt | 3.1 km |
 | `TCEQMAIN-13400` | Mesquite Bay S of ICWW CM 13 | 9.9 km |
@@ -27,86 +27,188 @@ Water-quality observations are from five TCEQ monitoring stations in the Coastal
 | `TCEQMAIN-13402` | Aransas Bay at GIWW | 14.9 km |
 | `TCEQMAIN-14783` | Copano Bay E Bayside | approximately 26 km |
 
-Other candidate stations (13404, 13405, and 13426) were excluded because they had little or no monitoring data after 2022.
+Other candidate stations (13404, 13405, and 13426) were not included because they had little or no monitoring data after 2022. The nearest selected station is 3.1 km from the farm, so the dataset does not include a station immediately adjacent to the aquaculture site.
 
 ## Data sources
 
-- **Water-quality results and monitoring-site information:** Texas Commission on Environmental Quality (TCEQ) surface-water monitoring data downloaded through the [Water Quality Portal](https://www.waterqualitydata.us) on November 23, 2026.
-- **Farm location:** TPWD [Texas COM Site Viewer](https://tpwd.texas.gov/).
+Water-quality observations and station information were obtained from the [Water Quality Portal](https://www.waterqualitydata.us/), which provides access to monitoring data from TCEQ and other contributing agencies. The project data were downloaded on **November 23, 2026** and cover the period 2016–2026.
 
-The raw data cover 2016–2026. The original downloaded files are retained in `data_raw/` and should not be edited directly.
+The farm location was identified using the Texas Parks and Wildlife Department's [Texas COM Site Viewer](https://tpwd.texas.gov/).
 
-### Raw data files
+### Original data files
+
+The original downloaded files are stored in `data_raw/` and should be treated as source data. Do not edit these files directly.
 
 - `tceq_water_quality_results_coastal_bend_2016_2026.csv` — water-quality sample results.
-- `tceq_water_quality_sites_near_farm.csv` — monitoring sites near the farm.
+- `tceq_water_quality_sites_near_farm.csv` — monitoring sites identified near the farm.
 - `tceq_water_quality_sites_coastal_bend_all.csv` — monitoring sites from the broader Coastal Bend search.
 
-## Repository structure
+## Repository organization
 
-- `data_raw/` — original downloaded data files.
-- `scripts/` — data-cleaning and analysis scripts.
-- `output/` — cleaned/intermediate datasets generated by the cleaning workflow.
-- `results/` — analysis figures, tables, and model output.
-- `documentation/` — project notes, methods, and data dictionaries.
-- `references/` — papers and other sources used in the project.
+| Directory | Contents |
+|---|---|
+| `data_raw/` | Original downloaded TCEQ data files. |
+| `scripts/` | Shell data-cleaning script and R analysis files. |
+| `output/` | Cleaned long- and wide-format datasets, plus intermediate files retained in the repository. |
+| `results/` | Analysis figures, summary tables, and model output. |
+| `documentation/` | Reserved for supplementary project documentation. |
+| `references/` | Reserved for literature and other supporting references. |
 
-## Data processing
+### Main project files
 
-The cleaning workflow is `scripts/01_clean_tceq_water_quality.sh`. It extracts the five selected stations and the two clarity indicators from the raw TCEQ results, labels observations by period, and averages repeat readings collected at the same station on the same date for the same parameter.
+- `scripts/01_clean_tceq_water_quality.sh` — extracts and summarizes the TCEQ records used in this project.
+- `scripts/02_analyze_clarity.Rmd` — R Markdown report containing the analysis, plots, model summaries, results, and session information.
+- `scripts/02_analyze_clarity.R` — standalone R analysis script. It is retained as a companion script; check its input paths and package-installation section before running because it is not yet fully synchronized with the R Markdown workflow.
+- `output/tceq_clarity_long.csv` — cleaned observations in long format.
+- `output/tceq_clarity_wide.csv` — cleaned observations in wide format.
+- `results/` — saved figures and analysis tables.
 
-The main cleaned dataset is `output/tceq_clarity_long.csv`. It is in tidy/long format, with one row per station, date, and parameter. Its columns are:
+**Relational database status:** A relational database workflow and entity-relationship diagram have been under development, but the database-building script and database outputs are not currently included in the tracked repository files listed above. They should not be considered part of the reproducible workflow until they have been added and tested.
+
+## Data cleaning and preparation
+
+The cleaning workflow is `scripts/01_clean_tceq_water_quality.sh`. It is designed to be run from the repository root, although the script also changes to the repository root automatically.
+
+The script:
+
+1. Reads the original TCEQ water-quality results file.
+2. Replaces selected commas embedded in quoted parameter names so that the shell-based extraction does not shift the fields.
+3. Extracts the station identifier, sample type, date, parameter, and measured value.
+4. Keeps the five selected stations and the two water-clarity indicators (TSS and Secchi depth), while excluding records identified as quality-control samples.
+5. Labels observations collected before 2022 as `before_2022` and observations from 2022 onward as `2022_onward`.
+6. Averages repeat readings for the same station, date, and parameter, and records the number of readings contributing to each average.
+7. Produces both long- and wide-format CSV files.
+
+The script uses shell utilities including `sed`, `cut`, `grep`, `sort`, and `bc`. It creates the `output/` directory if it does not already exist.
+
+### Cleaned datasets
+
+**Long format — `output/tceq_clarity_long.csv`**
+
+Each row represents one station, date, and parameter combination. The current cleaning script writes these columns:
+
+| Column | Meaning |
+|---|---|
+| `station_id` | TCEQ monitoring station identifier. |
+| `date` | Sample collection date. |
+| `period` | `before_2022` or `2022_onward`. |
+| `parameter` | TCEQ parameter name for TSS or Secchi depth. |
+| `value` | Mean measured value for that station, date, and parameter. |
+| `n_values` | Number of repeat readings averaged to produce `value`. |
+
+The parameter labels generated by the current shell script are `Total suspended solids` and `Depth; Secchi disk depth`.
+
+**Wide format — `output/tceq_clarity_wide.csv`**
+
+Each row represents one station and date, with TSS and Secchi depth in separate columns:
 
 - `station_id`
 - `date`
-- `period` (`before_2022` or `2022_onward`)
-- `parameter`
-- `value`
-- `n_values` (number of repeat readings averaged)
+- `period`
+- `total_suspended_solids_mg_per_l`
+- `secchi_depth_m`
 
-A wide-format version, `output/tceq_clarity_wide.csv`, is also generated, with one row per station and date and separate columns for TSS and Secchi depth.
+A blank cell means that a value for that parameter was not available for that station and date. The wide-format file is the input currently used by the R Markdown analysis.
 
-## Analysis approach
+## Statistical analysis
 
-The analysis is documented in `scripts/02_analyze_clarity.Rmd`. The companion R script using the long-format dataset is named `scripts/02_analyze_clarity_long.R`.
+The analysis compares the two time periods and explores whether patterns vary across the station-distance gradient. The primary report is `scripts/02_analyze_clarity.Rmd`.
 
-The analysis:
+### 1. Exploratory plots
 
-1. Compares TSS and Secchi depth between the two periods using Wilcoxon rank-sum tests.
-2. Uses plots to examine before/after patterns at stations ordered by distance from the farm.
-3. Fits mixed-effects distance-gradient models with station as a random effect and month included as a seasonal adjustment. TSS is log-transformed.
-4. Runs a separate Secchi-depth seasonal sensitivity model using wet (May–October) and dry (November–April) seasons.
-5. Applies a Secchi-depth quality-control screen: values below 0.10 m are set to missing for the cleaned Secchi analysis. This screening rule removes two very low readings at station TCEQMAIN-14783 (May 31, 2017 and March 27, 2023). The cutoff is a data-screening decision, not proof that the readings are errors.
+TSS and Secchi depth are plotted by period and station. Stations are ordered from nearest to farthest from the farm so that spatial patterns can be inspected alongside temporal differences. TSS is displayed on a logarithmic scale because its distribution is right-skewed and includes high observations.
 
-The period-by-distance interaction evaluates whether the before/after pattern changes along the distance gradient. Because the study has only five stations and no replicated control and impact groups, this is an exploratory distance-gradient analysis rather than a conventional replicated Before-After-Control-Impact (BACI) design.
+### 2. Before–after comparisons
 
-## How to reproduce the analysis
+Wilcoxon rank-sum tests compare the distributions of TSS and Secchi depth between the two periods. These are non-parametric comparisons that do not require normally distributed response values. The pooled tests do not account for repeated observations at the same station, station-to-station differences, or seasonal variation; they are therefore interpreted alongside the mixed-effects models.
 
-Run commands from the repository root.
+### 3. Mixed-effects distance-gradient models
 
-1. Ensure the raw TCEQ results file is present in `data_raw/`.
-2. Run the cleaning script:
+The report fits mixed-effects models with station included as a random intercept and the period-by-distance interaction as a fixed effect. Month or season is included as a seasonal adjustment, depending on the model specification. TSS is log-transformed to reduce the influence of its right-skewed distribution.
 
-   ```bash
-   bash scripts/01_clean_tceq_water_quality.sh
-   ```
+The `period × distance` interaction asks whether the before–after pattern changes with distance from the farm. It is an exploratory distance-gradient term. Because this study has five stations and no replicated control and impact groups, the design is **not a conventional replicated Before–After–Control–Impact (BACI) study**.
 
-   This creates the cleaned long- and wide-format CSV files in `output/`.
+### 4. Secchi quality-control sensitivity
 
-3. Open and knit `scripts/02_analyze_clarity.Rmd` in RStudio, or run the companion long-format analysis script `scripts/02_analyze_clarity_long.R` in R.
-4. The analysis writes figures and tables to `results/`. The `results/` directory must already exist.
+The R Markdown analysis flags Secchi readings below 0.10 m by setting them to missing for the cleaned Secchi analysis. The report identifies two particularly low readings at station `TCEQMAIN-14783` (May 31, 2017 and March 27, 2023). The 0.10 m threshold is an analytical screening choice; it should not be treated as definitive proof that every value below the threshold is erroneous. The choice of threshold can affect the number of observations included.
 
-The R analysis requires the packages `tidyverse`, `lme4`, and `broom.mixed` (and their dependencies).
+### 5. Seasonal sensitivity
 
-## Limitations and interpretation
+The report also examines wet and dry seasons, defined as:
 
-- Only five monitoring stations are included, and sampling is sparse and unbalanced across stations and years.
-- The nearest station is 3.1 km from the farm; a localized farm effect may not be detectable at that distance.
-- There is no replicated control-site group. Distance from the farm is used as an exploratory gradient.
-- The 2022 permitting date may not correspond to the date when aquaculture gear or oysters were actually placed in the water.
-- Other environmental factors—including rainfall and runoff, wind and waves, tides, and sediment resuspension—can affect water clarity and may not be fully accounted for.
-- The two indicators describe aspects of water clarity but do not represent every dimension of water quality.
-- Very low Secchi readings required a screening decision, and the selected cutoff affects which observations are retained.
-- The observational before/after design cannot establish that any change was caused by oyster aquaculture.
+- **Wet season:** May–October.
+- **Dry season:** November–April.
 
-Results should therefore be interpreted cautiously. A lack of a statistically clear pattern does not demonstrate that the farm has no effect; it may also reflect limited sampling, spatial coverage, or statistical power.
+This provides a way to examine whether seasonal variation helps explain water-clarity patterns. Seasonal associations do not, by themselves, indicate an aquaculture effect.
+
+## Results and interpretation
+
+The pooled Wilcoxon comparisons did not show a statistically clear difference between periods:
+
+- **TSS:** median values were 19 mg/L before 2022 and 20 mg/L from 2022 onward (`p = 0.284`).
+- **Secchi depth:** median values were 0.65 m in both periods (`p = 0.4925`).
+
+In the mixed-effects results saved in `results/model_results_clarity.csv`, the period-by-distance interaction estimates were close to zero for both responses (TSS: estimate approximately 0.0002; Secchi depth: approximately 0.0044). The corresponding model statistics do not indicate a clear distance-dependent before–after pattern. The seasonal terms show that season may be relevant to both measures, particularly Secchi depth, and should not be confused with evidence of a farm effect.
+
+Overall, the analyses do **not provide clear evidence of an overall before–after change or a consistent distance-related pattern** in water clarity at the five selected stations. This is not evidence that the farm has no effect. Limited sampling, station coverage, and the observational design may make a subtle or localized effect difficult to detect.
+
+## Limitations
+
+The findings should be interpreted in light of several limitations:
+
+- **Small number of stations:** Only five monitoring stations are included.
+- **Sparse and uneven sampling:** The number and timing of observations vary among stations and years, which limits statistical power and makes temporal comparisons less balanced.
+- **Distance from the farm:** The nearest selected station is 3.1 km away. A localized effect closer to the farm could be missed.
+- **No replicated control group:** The study uses distance as an exploratory gradient rather than comparing replicated impact and control sites.
+- **Permitting versus operation date:** The 2022 permit date may not match the date when gear or oysters were first placed in the water.
+- **Environmental confounding:** Rainfall, runoff, wind, waves, tides, and sediment resuspension can all influence water clarity and are not fully accounted for in this analysis.
+- **Limited indicators:** TSS and Secchi depth describe aspects of water clarity but do not represent every dimension of water quality or ecosystem response.
+- **Data quality and screening:** The source data include inconsistent records and very low Secchi observations that required review. Screening decisions can influence the results.
+- **Causal inference:** An observational before–after comparison cannot establish that any observed change was caused by oyster aquaculture.
+
+Future work could include confirming the actual farm operation timeline, adding more monitoring stations (especially closer to the farm), incorporating environmental covariates such as rainfall and tides, and using a stronger control–impact sampling design.
+
+## Reproducing the workflow
+
+Run the following commands from the repository root.
+
+### Requirements
+
+- A Bash-compatible shell.
+- The original TCEQ results file in `data_raw/`.
+- `bc` and standard command-line utilities used by the cleaning script.
+- R and RStudio (recommended for the report).
+- R packages used by the R Markdown analysis: `tidyverse`, `lme4`, and `broom.mixed`.
+
+Install the R packages once, if needed:
+
+```r
+install.packages(c("tidyverse", "lme4", "broom.mixed"))
+```
+
+### Run the cleaning script
+
+From the repository root:
+
+```bash
+bash scripts/01_clean_tceq_water_quality.sh
+```
+
+This generates:
+
+- `output/tceq_clarity_long.csv`
+- `output/tceq_clarity_wide.csv`
+
+The script also uses temporary intermediate files in `output/` while it runs.
+
+### Run the R Markdown analysis
+
+Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_wide.csv`, creates `results/` if needed, and writes the model-results table to `results/model_results_clarity.csv`. The saved figures and summary tables in `results/` are project outputs; re-running the report may replace files with the same names.
+
+The standalone `scripts/02_analyze_clarity.R` file is also present, but it should be reviewed and synchronized with the R Markdown workflow before being treated as a fully reproducible alternative. In particular, check its package-installation command, working-directory assumptions, and output paths.
+
+## References
+
+- Texas Commission on Environmental Quality (TCEQ) water-quality monitoring data accessed through the [Water Quality Portal](https://www.waterqualitydata.us/).
+- Texas Parks and Wildlife Department (TPWD), [Texas COM Site Viewer](https://tpwd.texas.gov/), used to identify the farm location.
+
