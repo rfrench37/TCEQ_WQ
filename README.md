@@ -58,7 +58,7 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 
 - `scripts/01_clean_tceq_water_quality.sh` — extracts and summarizes the TCEQ records used in this project.
 - `scripts/02_analyze_clarity.Rmd` — R Markdown report containing the analysis, plots, model summaries, results, and session information.
-- `scripts/02_analyze_clarity.R` — standalone R analysis script aligned with the R Markdown workflow; it reads the wide-format dataset and writes figures and tables to the existing `results/` directory.
+- `scripts/02_analyze_clarity.R` — standalone analysis script for the earlier wide-format workflow; it has not yet been aligned with the current long-format R Markdown analysis.
 - `scripts/04_build_relational_db.R` — builds a normalized SQLite database from the long-format dataset.
 - `output/tceq_clarity_long.csv` — cleaned observations in long format; this is the input to the current R Markdown analysis and relational database script.
 - `results/` — saved figures and analysis tables.
@@ -85,18 +85,18 @@ The script uses shell utilities including `sed`, `cut`, `grep`, `sort`, and `bc`
 
 **Long format — `output/tceq_clarity_long.csv`**
 
-Each row represents one station, date, and parameter combination. The current analysis input contains 239 rows: 122 TSS observations and 117 Secchi observations. Its columns are:
+Each row represents one station, date, and parameter combination. The current uploaded analysis input contains 239 rows: 122 TSS observations and 117 Secchi observations. Its columns are:
 
 | Column | Meaning |
 |---|---|
-| `station_id` | TCEQ monitoring station identifier. |
+| `station_id` | Numeric TCEQ station identifier (without the `TCEQMAIN-` prefix) in the currently uploaded analysis file. |
+| `distance_from_farm_km` | Straight-line distance from the farm to the monitoring station. |
 | `date` | Sample collection date. |
-| `period` | `before_2022` or `2022_onward`. |
-| `parameter` | TCEQ parameter name for TSS or Secchi depth. |
+| `parameter` | Standardized code: `tss_mg_per_l` or `secchi_depth_m`. |
 | `value` | Mean measured value for that station, date, and parameter. |
-| `n_values` | Number of repeat readings averaged to produce `value`. |
+| `period` | `before_2022` or `2022_onward`. |
 
-The current long-format file uses standardized parameter codes: `tss_mg_per_l` and `secchi_depth_m`. Station identifiers are numeric (without the `TCEQMAIN-` prefix), and `distance_from_farm_km` is included in the file. The analysis script also recognizes the original TCEQ parameter labels when encountered.
+The shell cleaning script currently emits the original `TCEQMAIN-` station identifiers, original TCEQ parameter labels, and an additional `n_values` replicate-count column. The R Markdown report normalizes both that shell-script format and the standardized six-column analysis file described above. The report derives station distance from its station lookup, so it does not depend on a distance column being present.
 
 ## Statistical analysis
 
