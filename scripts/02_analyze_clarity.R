@@ -1,264 +1,283 @@
-#!/usr/bin/env
+#!/usr/bin/env Rscript
 # 02_analyze_clarity.R
-# Impact of oyster aquaculture operations on local water quality parameters
-# Responses: Total suspended solids (TSS, mg/L) and Secchi depth (m).
-# Design: before_2022 vs 2022_onward across 5 TCEQMAIN stations. 
-# Inputs: output/tceq_clarity_wide.csv   (from 01_clean_tceq_water_quality.sh)
-# Output: results/figures & model table
+# Analyze TSS and Secchi depth before/after the 2022 oyster-site permit date.
+#
+# Run from the repository root:
+#   Rscript scripts/02_analyze_clarity.R
+#
+# Input : output/tceq_clarity_wide.csv
+# Output: results/summary_by_station.csv
+#         results/wilcoxon_results.csv
+#         results/model_results_clarity.csv
+#         results/tss_by_period_station.png
+#         results/secchi_by_period_station.png
+#         results/tss_distance_interaction.png
+#         results/secchi_distance_interaction.png
+#
+# This script intentionally does not create results/. The directory should
+# already exist in the repository.
 
+#### 1. Packages and paths ####
 
-#### Housekeeping ####
-# Set working directory
-setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
-getwd()
+required_packages <- c("tidyverse", "lme4", "broom.mixed")
+missing_packages <- required_packages[
+  !vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
+]
+if (length(missing_packages) > 0) {
+  stop(
+    "Install these packages before running the analysis: ",
+    paste(missing_packages, collapse = ", "),
+    call. = FALSE
+  )
+}
 
-#### Install and load packages ####
-install.packages(c("janitor, tidyverse", "lme4", "broom.mixed"))
+library(tidyverse)
+library(lme4)
+library(broom.mixed)
 
-library(tidyverse)      # data wrangling & ggplot
-library(lme4)           # mixed-effects models
-library(broom.mixed)    # tidy mixed-model output --> data frames
-library(janitor)
+if (!file.exists("output/tceq_clarity_wide.csv")) {
+  stop("Run scripts/01_clean_tceq_water_quality.sh from the repository root first.",
+       call. = FALSE)
+}
+if (!dir.exists("results")) {
+  stop("The results/ directory is missing. Create it or restore it from the repository.",
+       call. = FALSE)
+}
 
-#### User defined variables ####
-# Set all defined variables here
-data_clarity_file_path = "../output/tceq_clarity_wide.csv"
-# Figures and tables get written here
-results_dir = "../results"
-# Time period labels (before --> onward)
-period_levels = c("before_2022", "2022_onward")
-# station distances from the oyster farm (km), near -> far
-station_ids   = c("TCEQMAIN-17692", "TCEQMAIN-13400", "TCEQMAIN-17724",
-                  "TCEQMAIN-13402", "TCEQMAIN-14783")
-station_dists = c(3.1, 9.9, 13.3, 14.9, 26.0)
-# Secchi values below this (m) are treated as decimal-entry errors
-secchi_min_valid = 0.10
+period_levels <- c("before_2022", "2022_onward")
+station_info <- tibble(
+  station_id = c(
+    "TCEQMAIN-17692", "TCEQMAIN-13400", "TCEQMAIN-17724",
+    "TCEQMAIN-13402", "TCEQMAIN-14783"
+  ),
+  dist_km = c(3.1, 9.9, 13.3, 14.9, 26.0)
+)
+secchi_min_valid <- 0.10
+period_colors <- c("Before 2022" = "#0072B2", "2022 onward" = "#E69F00")
 
-#### Step 1: read in data ####
-clarity <- read_csv(data_clarity_file_path)
-# look at tibble
-clarity
-# more useful peak at tibble
-str(clarity)
+#### 2. Read and prepare data ####
 
-#### Step 2: read in, clean names, and mutate ####
-clarity <-
-  read_csv(data_clarity_file_path) %>%
-  clean_names() %>%
-  rename(tss    = total_suspended_solids_mg_per_l,
-         secchi = secchi_depth_m) %>%
-  mutate(date   = ymd(date),
-         period = factor(period, levels = period_levels),
-         month  = month(date, label = FALSE))
-
-# Check format
-clarity
-
-#### Step 3: Join station distances ####
-station_info <-
-  tibble(station_id = station_ids,
-         dist_km    = station_dists)
-
-clarity <-
-  clarity %>%
-  left_join(station_info,
-            by = "station_id")
-
-#### Step 4: Check for bad Secchi values ####
-clarity <-
-  clarity %>%
-  mutate(secchi_clean = if_else(secchi < secchi_min_valid,
-                                NA_real_,
-                                secchi))
-# Filter under minimum values
-clarity %>%
-  filter(secchi < secchi_min_valid) %>%
-  select(station_id, date, secchi)
-
-#### Step 5: Group rows by before vs. after 2022 ####
-clarity %>%
-  group_by(period) %>%
-  summarize(n_tss         = sum(!is.na(tss)),
-            n_secchi      = sum(!is.na(secchi_clean)),
-            tss_median    = median(tss, na.rm = TRUE),
-            secchi_median = median(secchi_clean, na.rm = TRUE))
-
-#### Step 6: Group by station and time ####
-summary_by_station <-
-  clarity %>%
-  group_by(station_id,
-           dist_km,
-           period) %>%
-  summarize(tss_median    = median(tss, na.rm = TRUE),
-            secchi_median = median(secchi_clean, na.rm = TRUE),
-            .groups = "drop") %>%
-  arrange(dist_km,
-          period)
-summary_by_station
-
-# Save to results
-write_csv(summary_by_station, 
-          "../results/summary_by_station.csv")
-
-#### Prep clean labels (do this once, before plotting) ####
-clarity <- clarity %>%
+clarity <- readr::read_csv(
+  "output/tceq_clarity_wide.csv",
+  show_col_types = FALSE
+) %>%
+  janitor::clean_names() %>%
+  rename(
+    tss = total_suspended_solids_mg_per_l,
+    secchi = secchi_depth_m
+  ) %>%
   mutate(
-    # Readable x-axis categories instead of before_2022 / 2022_onward
-    period = factor(period,
-                    levels = c("before_2022", "2022_onward"),
-                    labels = c("Before 2022", "2022 onward")),
-    # Facet label: station name + distance, ordered near -> far from farm
-    station_lab = fct_reorder(paste0(station_id, " (", dist_km, " km)"), dist_km)
+    date = as.Date(date),
+    period = factor(period, levels = period_levels),
+    month = lubridate::month(date),
+    season = factor(
+      if_else(month %in% 5:10, "wet", "dry"),
+      levels = c("dry", "wet")
+    )
+  ) %>%
+  left_join(station_info, by = "station_id") %>%
+  mutate(
+    secchi_clean = if_else(secchi < secchi_min_valid, NA_real_, secchi),
+    period_label = factor(
+      period,
+      levels = period_levels,
+      labels = c("Before 2022", "2022 onward")
+    ),
+    station_lab = forcats::fct_reorder(
+      paste0(station_id, " (", dist_km, " km)"),
+      dist_km
+    )
   )
 
-#### Step 7: Plot TSS by time period ####
-# Color palette
-cb_two <- c("Before 2022" = "#0072B2",
-            "2022 onward" = "#E69F00")
-# Boxplot
-clarity %>%
-  ggplot() +
-  aes(x = period,                 
-      y = tss,                    
-      fill = period) +
-  geom_boxplot(na.rm = TRUE) +
-  scale_y_log10() +               # TSS is right-skewed
-  scale_fill_manual(values = cb_two) +
-  facet_wrap(~ station_lab, nrow = 1) +
-  labs(
-    title = "Total Suspended Solids Before vs. After 2022 Permitting",
-    subtitle = "By station, ordered by distance from the oyster farm",
-    x = "Period (relative to 2022 permitting)",
-    y = "Total suspended solids (mg/L, log scale)",
-    fill = "Period"
-  ) +
-  theme_classic() +
-  theme(legend.position = "none")
+if (any(is.na(clarity$dist_km))) {
+  stop("One or more station IDs in the input do not match station_info.",
+       call. = FALSE)
+}
 
-#Save boxplot
-ggsave("results/tss_by_period_station.png", 
-       width = 11, height = 4, dpi = 300)
+cat("Rows in analysis dataset:", nrow(clarity), "\n")
+cat("TSS observations:", sum(!is.na(clarity$tss)), "\n")
+cat("Secchi observations before screening:", sum(!is.na(clarity$secchi)), "\n")
+cat("Secchi observations after screening:", sum(!is.na(clarity$secchi_clean)), "\n")
+cat("\nObservations by period:\n")
+print(count(clarity, period, .drop = FALSE))
+cat("\nSecchi readings below the screening threshold:\n")
+print(
+  clarity %>%
+    filter(!is.na(secchi), secchi < secchi_min_valid) %>%
+    select(station_id, date, secchi)
+)
 
-#### Step 8: Plot Secchi by time period ####
-# Boxplot
-clarity %>%
-  ggplot() +
-  aes(x = period,                 
-      y = secchi_clean,           
-      fill = period) +
-  geom_boxplot(na.rm = TRUE) +
-  scale_fill_manual(values = cb_two) +
-  facet_wrap(~ station_lab, nrow = 1) +
-  labs(
-    title = "Secchi Depth Before vs. After 2022 Permitting",
-    subtitle = "By station, ordered by distance from the oyster farm",
-    x = "Period (relative to 2022 permitting)",
-    y = "Secchi depth (m)",
-    fill = "Period"
-  ) +
-  theme_classic() +
-  theme(legend.position = "none")
+#### 3. Descriptive summaries ####
 
-# Save boxplot
-ggsave("results/secchi_by_period_station.png", 
-       width = 11, height = 4, dpi = 300)
-
-# Secchi boxplot -> results/
-ggsave("../results/secchi_by_period_station.png",
-       width = 11, height = 4, dpi = 300)
-
-#### Step 9: Before/after tests ####
-# non-parametric Wilcoxon rank-sum tests
-wilcox.test(tss ~ period, data = clarity)
-wilcox.test(secchi_clean ~ period, data = clarity)
-
-#### Step 10: Mixed-effects models ####
-# TSS is right-skewed so we log-transform
-m_tss    <- lmer(log(tss) ~ period + factor(month) + (1 | station_id),
-                 data = clarity)
-m_secchi <- lmer(secchi_clean ~ period + factor(month) + (1 | station_id),
-                 data = clarity)
-summary(m_tss)
-summary(m_secchi)
-
-#### Step 11: BACI gradient ####
-m_tss_baci    <- lmer(log(tss) ~ period * dist_km + factor(month) +
-                        (1 | station_id), data = clarity)
-m_secchi_baci <- lmer(secchi_clean ~ period * dist_km + factor(month) +
-                        (1 | station_id), data = clarity)
-summary(m_tss_baci)
-summary(m_secchi_baci)
-
-#### Step 12: Interaction plot with log-transformed TSS ####
-clarity %>%
-  filter(!is.na(tss)) %>%
-  mutate(log_tss = log10(tss)) %>%            
+summary_by_station <- clarity %>%
   group_by(station_id, dist_km, period) %>%
   summarize(
-    mean_log = mean(log_tss),                 
-    se_log   = sd(log_tss) / sqrt(n()),       
-    .groups  = "drop"
+    n_tss = sum(!is.na(tss)),
+    n_secchi = sum(!is.na(secchi_clean)),
+    tss_median = if (all(is.na(tss))) NA_real_ else median(tss, na.rm = TRUE),
+    secchi_median = if (all(is.na(secchi_clean))) NA_real_ else
+      median(secchi_clean, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(dist_km, period)
+
+readr::write_csv(summary_by_station, "results/summary_by_station.csv")
+
+#### 4. Period comparison plots ####
+
+p_tss <- ggplot(clarity, aes(x = period_label, y = tss, fill = period_label)) +
+  geom_boxplot(na.rm = TRUE) +
+  scale_y_log10() +
+  scale_fill_manual(values = period_colors) +
+  facet_wrap(~ station_lab, nrow = 1) +
+  labs(
+    title = "Total Suspended Solids Before and After 2022",
+    subtitle = "Stations ordered by distance from the oyster aquaculture site",
+    x = "Period relative to 2022 permitting",
+    y = "Total suspended solids (mg/L; log scale)"
+  ) +
+  theme_classic() +
+  theme(legend.position = "none")
+
+ggsave("results/tss_by_period_station.png", p_tss,
+       width = 11, height = 4, dpi = 300)
+
+p_secchi <- ggplot(
+  clarity,
+  aes(x = period_label, y = secchi_clean, fill = period_label)
+) +
+  geom_boxplot(na.rm = TRUE) +
+  scale_fill_manual(values = period_colors) +
+  facet_wrap(~ station_lab, nrow = 1) +
+  labs(
+    title = "Secchi Depth Before and After 2022",
+    subtitle = "Stations ordered by distance from the oyster aquaculture site",
+    x = "Period relative to 2022 permitting",
+    y = "Secchi depth (m)"
+  ) +
+  theme_classic() +
+  theme(legend.position = "none")
+
+ggsave("results/secchi_by_period_station.png", p_secchi,
+       width = 11, height = 4, dpi = 300)
+
+#### 5. Pooled Wilcoxon rank-sum tests ####
+
+wilcox_tss <- wilcox.test(tss ~ period, data = clarity, exact = FALSE)
+wilcox_secchi <- wilcox.test(
+  secchi_clean ~ period, data = clarity, exact = FALSE
+)
+
+wilcoxon_results <- tibble(
+  response = c("TSS (mg/L)", "Secchi depth (m)"),
+  statistic = c(
+    unname(wilcox_tss$statistic),
+    unname(wilcox_secchi$statistic)
+  ),
+  p_value = c(wilcox_tss$p.value, wilcox_secchi$p.value)
+)
+readr::write_csv(wilcoxon_results, "results/wilcoxon_results.csv")
+print(wilcoxon_results)
+
+#### 6. Mixed-effects models ####
+# These formulas match the primary models in 02_analyze_clarity.Rmd.
+# The period-by-distance term tests whether the before/after pattern varies
+# across the five-station distance gradient. Station is a random intercept.
+
+m_secchi <- lmer(
+  secchi_clean ~ period * dist_km + season + (1 | station_id),
+  data = clarity,
+  na.action = na.omit
+)
+m_tss <- lmer(
+  log(tss) ~ period * dist_km + season + (1 | station_id),
+  data = clarity,
+  na.action = na.omit
+)
+
+print(summary(m_secchi))
+print(summary(m_tss))
+
+model_results <- bind_rows(
+  broom.mixed::tidy(m_secchi, effects = "fixed") %>%
+    mutate(response = "Secchi (m)"),
+  broom.mixed::tidy(m_tss, effects = "fixed") %>%
+    mutate(response = "log(TSS)")
+) %>%
+  select(effect, term, estimate, std.error, statistic, response)
+
+readr::write_csv(model_results, "results/model_results_clarity.csv")
+
+cat("\nModel sample sizes:\n")
+cat("Secchi model n =", nobs(m_secchi), "\n")
+cat("log(TSS) model n =", nobs(m_tss), "\n")
+
+#### 7. Distance-gradient interaction plots ####
+
+tss_gradient <- clarity %>%
+  filter(!is.na(tss), tss > 0) %>%
+  mutate(log_tss = log10(tss)) %>%
+  group_by(station_id, dist_km, period_label) %>%
+  summarize(
+    mean_log = mean(log_tss),
+    se_log = sd(log_tss) / sqrt(n()),
+    .groups = "drop"
   ) %>%
   mutate(
     mean_tss = 10^mean_log,
-    lo       = 10^(mean_log - se_log),
-    hi       = 10^(mean_log + se_log)
-  ) %>%
-  ggplot(aes(x = period, y = mean_tss,
-             color = reorder(station_id, dist_km),
-             group = station_id)) +
+    lower = 10^(mean_log - se_log),
+    upper = 10^(mean_log + se_log)
+  )
+
+p_tss_gradient <- ggplot(
+  tss_gradient,
+  aes(x = period_label, y = mean_tss,
+      color = reorder(station_id, dist_km), group = station_id)
+) +
   geom_point() +
   geom_line() +
-  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.1) +
-  scale_y_log10() +                           
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.1) +
+  scale_y_log10() +
   labs(
-    x = "Period (relative to 2022 permitting)",
-    y = "Geometric mean TSS (mg/L, log scale)",
-    color = "Station (near\u2192far)"
+    title = "TSS Across the Station Distance Gradient",
+    x = "Period relative to 2022 permitting",
+    y = "Geometric mean TSS (mg/L; log scale)",
+    color = "Station (near to far)"
   ) +
   theme_classic()
 
-#### Interaction plot with log transformed Secchi ####
-clarity %>%
-  mutate(secchi_clean = if_else(secchi < 0.10, NA_real_, secchi)) %>%
+ggsave("results/tss_distance_interaction.png", p_tss_gradient,
+       width = 8, height = 5, dpi = 300)
+
+secchi_gradient <- clarity %>%
   filter(!is.na(secchi_clean)) %>%
-  group_by(station_id, dist_km, period) %>%
-  summarize(mean_secchi = mean(secchi_clean),
-            se = sd(secchi_clean) / sqrt(n()),
-            .groups = "drop") %>%
-  ggplot(aes(period, mean_secchi,
-             color = reorder(station_id, dist_km),
-             group = station_id)) +
-  geom_point() + geom_line() +
-  geom_errorbar(aes(ymin = mean_secchi - se, ymax = mean_secchi + se), width = 0.1) +
-  labs(x = "Period (relative to 2022 permitting)",
-       y = "Mean Secchi depth (m)",
-       color = "Station (near\u2192far)") +
+  group_by(station_id, dist_km, period_label) %>%
+  summarize(
+    mean_secchi = mean(secchi_clean),
+    se = sd(secchi_clean) / sqrt(n()),
+    .groups = "drop"
+  )
+
+p_secchi_gradient <- ggplot(
+  secchi_gradient,
+  aes(x = period_label, y = mean_secchi,
+      color = reorder(station_id, dist_km), group = station_id)
+) +
+  geom_point() +
+  geom_line() +
+  geom_errorbar(
+    aes(ymin = mean_secchi - se, ymax = mean_secchi + se),
+    width = 0.1
+  ) +
+  labs(
+    title = "Secchi Depth Across the Station Distance Gradient",
+    x = "Period relative to 2022 permitting",
+    y = "Mean Secchi depth (m)",
+    color = "Station (near to far)"
+  ) +
   theme_classic()
 
-#### Step 15: lmerMod Secchi ####
-m_secchi_baci <- lmer(secchi_clean ~ period * dist_km + factor(month) + (1 | station_id),
-                      data = clarity)
-summary(m_secchi_baci)
+ggsave("results/secchi_distance_interaction.png", p_secchi_gradient,
+       width = 8, height = 5, dpi = 300)
 
-#### Step 16: lmerMod TSS ####
-m_tss_baci <- lmer(log(tss) ~ period * dist_km + factor(month) + (1 | station_id),
-                   data = clarity)
-summary(m_tss_baci)
-
-#### 2-season Secchi ####
-clarity <- clarity %>%
-  mutate(season = if_else(month %in% 5:10, "wet", "dry"))
-
-m_secchi_baci <- lmer(secchi_clean ~ period * dist_km + season + (1 | station_id),
-                      data = clarity)
-summary(m_secchi_baci)
-
-#### Step 15: Save combined results ####
-bind_rows(
-  tidy(m_tss,         effects = "fixed") %>% mutate(model = "TSS before/after"),
-  tidy(m_secchi,      effects = "fixed") %>% mutate(model = "Secchi before/after"),
-  tidy(m_tss_baci,    effects = "fixed") %>% mutate(model = "TSS BACI gradient"),
-  tidy(m_secchi_baci, effects = "fixed") %>% mutate(model = "Secchi BACI gradient")
-) %>%
-  write_csv("../results/model_results_clarity.csv")
+cat("\nAnalysis complete. Files saved in the existing results/ directory.\n")
