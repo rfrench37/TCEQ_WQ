@@ -19,7 +19,7 @@
 
 #### 1. Packages and paths ####
 
-required_packages <- c("tidyverse", "lme4", "broom.mixed")
+required_packages <- c("tidyverse", "lme4", "broom.mixed", "janitor")
 missing_packages <- required_packages[
   !vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
 ]
