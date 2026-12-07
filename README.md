@@ -58,7 +58,7 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 
 - `scripts/01_clean_tceq_water_quality.sh` — extracts and summarizes the TCEQ records used in this project.
 - `scripts/02_analyze_clarity.Rmd` — R Markdown report containing the analysis, plots, model summaries, results, and session information.
-- `scripts/02_analyze_clarity.R` — standalone analysis script for the earlier wide-format workflow; it has not yet been aligned with the current long-format R Markdown analysis.
+- `scripts/02_analyze_clarity.R` — standalone version of the long-format analysis; it uses the same data preparation, tests, model formulas, and output files as the R Markdown report.
 - `scripts/04_build_relational_db.R` — builds a normalized SQLite database from the long-format dataset.
 - `output/tceq_clarity_long.csv` — cleaned observations in long format; this is the input to the current R Markdown analysis and relational database script.
 - `results/` — saved figures and analysis tables.
@@ -85,18 +85,18 @@ The script uses shell utilities including `sed`, `cut`, `grep`, `sort`, and `bc`
 
 **Long format — `output/tceq_clarity_long.csv`**
 
-Each row represents one station, date, and parameter combination. The current uploaded analysis input contains 239 rows: 122 TSS observations and 117 Secchi observations. Its columns are:
+Each row represents one station, date, and parameter combination. The committed version contains 239 rows: 122 TSS observations and 117 Secchi observations. Its columns are:
 
 | Column | Meaning |
 |---|---|
-| `station_id` | Numeric TCEQ station identifier (without the `TCEQMAIN-` prefix) in the currently uploaded analysis file. |
-| `distance_from_farm_km` | Straight-line distance from the farm to the monitoring station. |
+| `station_id` | TCEQMAIN station identifier, including the `TCEQMAIN-` prefix. |
 | `date` | Sample collection date. |
-| `parameter` | Standardized code: `tss_mg_per_l` or `secchi_depth_m`. |
-| `value` | Mean measured value for that station, date, and parameter. |
 | `period` | `before_2022` or `2022_onward`. |
+| `parameter` | Original TCEQ label: `Total suspended solids` or `Depth; Secchi disk depth`. |
+| `value` | Mean measured value for that station, date, and parameter. |
+| `n_values` | Number of source readings averaged for the observation. |
 
-The shell cleaning script currently emits the original `TCEQMAIN-` station identifiers, original TCEQ parameter labels, and an additional `n_values` replicate-count column. The R Markdown report normalizes both that shell-script format and the standardized six-column analysis file described above. The report derives station distance from its station lookup, so it does not depend on a distance column being present.
+The report and standalone R script also accept a standardized long-format version with numeric station IDs, parameter codes `tss_mg_per_l` and `secchi_depth_m`, and an optional `distance_from_farm_km` column. Both analysis scripts derive station distances from the same five-station lookup, ensuring consistent model inputs.
 
 ## Statistical analysis
 
@@ -176,12 +176,12 @@ Run the following commands from the repository root.
 - The original TCEQ results file in `data_raw/`.
 - `bc` and standard command-line utilities used by the cleaning script.
 - R and RStudio (recommended for the report).
-- R packages used by the analysis: `tidyverse`, `lme4`, `broom.mixed`, and `janitor`. The relational database script additionally requires `DBI` and `RSQLite`.
+- R packages used by the analysis: `tidyverse`, `lme4`, `broom.mixed`, `janitor`, and `lubridate`. The relational database script additionally requires `DBI` and `RSQLite`.
 
 Install the R packages once, if needed:
 
 ```r
-install.packages(c("tidyverse", "lme4", "broom.mixed", "janitor", "DBI", "RSQLite"))
+install.packages(c("tidyverse", "lme4", "broom.mixed", "janitor", "lubridate", "DBI", "RSQLite"))
 ```
 
 ### Run the cleaning script
@@ -203,7 +203,7 @@ The script also uses temporary intermediate files in `output/` while it runs.
 
 Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_long.csv` and writes model results, summary tables, and figures to the existing `results/` directory. It does not create that directory. Re-running the report may replace files with the same names.
 
-The standalone `scripts/02_analyze_clarity.R` currently reads the wide-format dataset and is a separate legacy workflow; the long-format R Markdown report is the current analysis reference. Align the standalone script before using it as a reproducible substitute for the report.
+The standalone script `scripts/02_analyze_clarity.R` can be run with `Rscript scripts/02_analyze_clarity.R` from the repository root. It reads the same long-format input, uses the same model specifications, and writes the same result tables and plots to the existing `results/` directory. It does not create that directory.
 
 ## References
 
