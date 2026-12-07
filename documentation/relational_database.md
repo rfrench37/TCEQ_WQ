@@ -15,7 +15,7 @@ The script reads `output/tceq_clarity_long.csv` and writes:
 - `output/tceq_clarity.sqlite` — SQLite database.
 - `output/clarity_from_database.csv` — joined, analysis-friendly export.
 
-The `output/` directory must already exist. Re-running the script replaces the SQLite database file but does not modify the source CSV.
+The `output/` directory must already exist. Re-running the script replaces the SQLite database file but does not modify the source CSV. The script checks for recognized parameter labels, valid station/date/period fields, duplicate measurement keys, and missing foreign-key relationships before reporting success. It closes the SQLite connection when the build completes.
 
 ## Entity-relationship diagram
 
@@ -81,7 +81,7 @@ erDiagram
 | `samples` | `sample_id` | `station_id` → `stations.station_id` |
 | `measurements` | `measurement_id` | `sample_id` → `samples.sample_id`; `parameter_id` → `parameters.parameter_id` |
 
-The sample table enforces uniqueness for the combination of station, date, and period. SQLite foreign-key enforcement is enabled by the build script.
+The sample table enforces uniqueness for the combination of station, date, and period. SQLite foreign-key enforcement is enabled by the build script, and the script runs a foreign-key integrity check before it exits.
 
 ## Inspecting the database in R
 
