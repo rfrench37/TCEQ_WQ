@@ -58,12 +58,13 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 
 - `scripts/01_clean_tceq_water_quality.sh` — extracts and summarizes the TCEQ records used in this project.
 - `scripts/02_analyze_clarity.Rmd` — R Markdown report containing the analysis, plots, model summaries, results, and session information.
-- `scripts/02_analyze_clarity.R` — standalone R analysis script. It is retained as a companion script; check its input paths and package-installation section before running because it is not yet fully synchronized with the R Markdown workflow.
+- `scripts/02_analyze_clarity.R` — standalone R analysis script aligned with the R Markdown workflow; it reads the wide-format dataset and writes figures and tables to the existing `results/` directory.
+- `scripts/04_build_relational_db.R` — builds a normalized SQLite database from the long-format dataset.
 - `output/tceq_clarity_long.csv` — cleaned observations in long format.
 - `output/tceq_clarity_wide.csv` — cleaned observations in wide format.
 - `results/` — saved figures and analysis tables.
 
-**Relational database status:** A relational database workflow and entity-relationship diagram have been under development, but the database-building script and database outputs are not currently included in the tracked repository files listed above. They should not be considered part of the reproducible workflow until they have been added and tested.
+**Relational database documentation:** The schema, table relationships, primary/foreign keys, and field definitions are documented in [documentation/relational_database.md](documentation/relational_database.md) and [documentation/data_dictionary.md](documentation/data_dictionary.md). Run the database script to generate the SQLite database and joined CSV export locally; those generated database files are not committed as source files.
 
 ## Data cleaning and preparation
 
@@ -178,12 +179,12 @@ Run the following commands from the repository root.
 - The original TCEQ results file in `data_raw/`.
 - `bc` and standard command-line utilities used by the cleaning script.
 - R and RStudio (recommended for the report).
-- R packages used by the R Markdown analysis: `tidyverse`, `lme4`, and `broom.mixed`.
+- R packages used by the analysis: `tidyverse`, `lme4`, `broom.mixed`, and `janitor`. The relational database script additionally requires `DBI` and `RSQLite`.
 
 Install the R packages once, if needed:
 
 ```r
-install.packages(c("tidyverse", "lme4", "broom.mixed"))
+install.packages(c("tidyverse", "lme4", "broom.mixed", "janitor", "DBI", "RSQLite"))
 ```
 
 ### Run the cleaning script
@@ -203,9 +204,9 @@ The script also uses temporary intermediate files in `output/` while it runs.
 
 ### Run the R Markdown analysis
 
-Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_wide.csv`, creates `results/` if needed, and writes the model-results table to `results/model_results_clarity.csv`. The saved figures and summary tables in `results/` are project outputs; re-running the report may replace files with the same names.
+Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_wide.csv` and writes model results, summary tables, and figures to the existing `results/` directory. It does not create that directory. Re-running the report may replace files with the same names.
 
-The standalone `scripts/02_analyze_clarity.R` file is also present, but it should be reviewed and synchronized with the R Markdown workflow before being treated as a fully reproducible alternative. In particular, check its package-installation command, working-directory assumptions, and output paths.
+The standalone `scripts/02_analyze_clarity.R` script uses the same input, model formulas, and output directory as the R Markdown report. Run it from the repository root.
 
 ## References
 
