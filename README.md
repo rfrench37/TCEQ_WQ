@@ -1,4 +1,4 @@
-# Impact of Oyster Aquaculture Permitting on Coastal Bend Water Clarity
+# Water Clarity Near an Oyster Aquaculture Site in the Coastal Bend
 
 ## Project overview
 
@@ -61,7 +61,7 @@ The original downloaded files are stored in `data_raw/` and should be treated as
 - `scripts/02_analyze_clarity.R` — standalone version of the long-format analysis; it uses the same data preparation, tests, model formulas, and output files as the R Markdown report.
 - `scripts/04_build_relational_db.R` — builds a normalized SQLite database from the long-format dataset.
 - `output/tceq_clarity_long.csv` — cleaned observations in long format; this is the input to the current R Markdown analysis and relational database script.
-- `results/` — saved figures and analysis tables.
+- `results/` — generated summary tables, model estimates, sample sizes, Wilcoxon results, and figures. Re-run the analysis after changing the input data or model code so the committed result files stay current.
 
 **Relational database documentation:** The schema, table relationships, primary/foreign keys, and field definitions are documented in [documentation/relational_database.md](documentation/relational_database.md) and [documentation/data_dictionary.md](documentation/data_dictionary.md). Run the database script to generate the SQLite database and joined CSV export locally; those generated database files are not committed as source files.
 
@@ -201,9 +201,9 @@ The script also uses temporary intermediate files in `output/` while it runs.
 
 ### Run the R Markdown analysis
 
-Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_long.csv` and writes model results, summary tables, and figures to the existing `results/` directory. It does not create that directory. Re-running the report may replace files with the same names.
+Open `scripts/02_analyze_clarity.Rmd` in RStudio and knit the document. The report reads `output/tceq_clarity_long.csv`, writes the same result tables and figures to the existing `results/` directory, and creates `scripts/02_analyze_clarity.html`. It does not create the `results/` directory. Re-running the report may replace files with the same names.
 
-The standalone script `scripts/02_analyze_clarity.R` can be run with `Rscript scripts/02_analyze_clarity.R` from the repository root. It reads the same long-format input, uses the same model specifications, and writes the same result tables and plots to the existing `results/` directory. It does not create that directory.
+The standalone script `scripts/02_analyze_clarity.R` can be run with `Rscript scripts/02_analyze_clarity.R` from the repository root. It reads the same long-format input, uses the same model specifications, and writes these files to the existing `results/` directory: `period_summary.csv`, `summary_by_station.csv`, `wilcoxon_results.csv`, `model_results_clarity.csv`, `model_sample_sizes.csv`, `tss_by_period_station.png`, and `secchi_by_period_station.png`. It does not create that directory.
 
 ## References
 
