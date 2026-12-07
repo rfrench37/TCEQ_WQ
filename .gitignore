@@ -1,3 +1,7 @@
 .DS_Store
 .Rhistory
 .Rproj.user/
+ 
+# Generated local relational database outputs
+output/tceq_clarity.sqlite
+output/clarity_from_database.csv
