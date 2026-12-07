@@ -14,7 +14,7 @@
 # The output/ directory must already exist. The SQLite database is replaced
 # when this script is rerun; the source CSV is not modified.
 
-required_packages <- c("tidyverse", "DBI", "RSQLite")
+required_packages <- c("tidyverse", "DBI", "RSQLite", "janitor")
 missing_packages <- required_packages[
   !vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -69,6 +69,9 @@ period_levels <- c("before_2022", "2022_onward")
 
 long_data <- readr::read_csv(input_file, show_col_types = FALSE) %>%
   janitor::clean_names()
+if (!"n_values" %in% names(long_data)) {
+  long_data$n_values <- 1L
+}
 
 # Accept both the TCEQ parameter labels from the cleaning script and the
 # standardized parameter codes used in later versions of the tidy dataset.
@@ -89,7 +92,7 @@ long_data <- long_data %>%
         "secchi_depth_m",
       TRUE ~ NA_character_
     ),
-    n_values = if ("n_values" %in% names(.)) as.integer(n_values) else 1L
+    n_values = as.integer(n_values)
   ) %>%
   filter(!is.na(parameter_code)) %>%
   mutate(
@@ -151,7 +154,6 @@ if (file.exists(database_file)) {
   unlink(database_file)
 }
 con <- DBI::dbConnect(RSQLite::SQLite(), database_file)
-on.exit(DBI::dbDisconnect(con), add = TRUE)
 DBI::dbExecute(con, "PRAGMA foreign_keys = ON")
 
 DBI::dbExecute(con, "
