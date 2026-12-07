@@ -1,5 +1,5 @@
 ---
-title: "Impact of Oyster Aquaculture Permitting on Coastal Bend Water Clarity"
+title: "Water Clarity Near an Oyster Aquaculture Site in the Coastal Bend"
 subtitle: "A Before/After (2022) Analysis of TSS and Secchi Depth"
 author: "Rachel French"
 date: "`r Sys.Date()`"
@@ -43,7 +43,7 @@ straight-line distance from the farm.
 | TCEQMAIN-13400 | 9.9 km |
 | TCEQMAIN-17724 | 13.3 km |
 | TCEQMAIN-13402 | 14.9 km |
-| TCEQMAIN-14783 | approximately 26 km |
+| TCEQMAIN-14783 | 26.0 km |
 
 The farm coordinates used for distance calculations are 28.114588° N,
 -96.946040° W. The nearest selected monitoring station is 3.1 km away; there is
@@ -57,13 +57,14 @@ Two response variables are examined:
 
 # Packages and data preparation
 
-The cleaning script `scripts/01_clean_tceq_water_quality.sh` creates
-`output/tceq_clarity_wide.csv`. Run it from the repository root before knitting
-this report. The results directory is expected to exist in the repository; this
-report does not create it.
+The analysis reads `output/tceq_clarity_long.csv`, the cleaned long-format
+dataset. The report reshapes the two parameters into separate analysis columns.
+The `results/` directory must already exist; this report does not create it.
 
 ```{r packages}
-required_packages <- c("tidyverse", "lme4", "broom.mixed", "janitor")
+required_packages <- c(
+  "tidyverse", "lme4", "broom.mixed", "janitor", "lubridate"
+)
 missing_packages <- required_packages[
   !vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
 ]
@@ -76,7 +77,7 @@ library(broom.mixed)
 ```
 
 ```{r load-data}
-input_file <- file.path("output", "tceq_clarity_wide.csv")
+input_file <- file.path("output", "tceq_clarity_long.csv")
 if (!file.exists(input_file)) {
   stop("Input file not found. Run scripts/01_clean_tceq_water_quality.sh first.")
 }
@@ -84,47 +85,71 @@ if (!dir.exists("results")) {
   stop("The results/ directory is missing. Restore it before running this report.")
 }
 
-period_levels <- c("before_2022", "2022_onward")
 station_info <- tibble(
-  station_id = c(
-    "TCEQMAIN-17692", "TCEQMAIN-13400", "TCEQMAIN-17724",
-    "TCEQMAIN-13402", "TCEQMAIN-14783"
-  ),
+  station_id = c("17692", "13400", "17724", "13402", "14783"),
   dist_km = c(3.1, 9.9, 13.3, 14.9, 26.0)
 )
 
-clarity <- readr::read_csv(input_file, show_col_types = FALSE) %>%
+long_raw <- readr::read_csv(input_file, show_col_types = FALSE) %>%
   janitor::clean_names() %>%
-  rename(
-    tss = total_suspended_solids_mg_per_l,
-    secchi = secchi_depth_m
-  ) %>%
   mutate(
+    station_id = stringr::str_extract(as.character(station_id), "\\d+"),
     date = as.Date(date),
-    period = factor(period, levels = period_levels),
+    parameter = as.character(parameter),
+    parameter = case_when(
+      parameter %in% c("tss_mg_per_l", "total_suspended_solids_mg_per_l",
+                       "total_suspended_solids") ~ "tss",
+      parameter %in% c("secchi_depth_m", "depth_secchi_disk_depth") ~ "secchi",
+      parameter == "Total suspended solids" ~ "tss",
+      parameter == "Depth; Secchi disk depth" ~ "secchi",
+      TRUE ~ NA_character_
+    ),
+    value = as.numeric(value),
+    period = as.character(period)
+  ) %>%
+  filter(!is.na(parameter), !is.na(date), !is.na(value))
+
+if (any(!long_raw$station_id %in% station_info$station_id)) {
+  stop("One or more station IDs do not match the five-station distance lookup.")
+}
+if (any(!long_raw$period %in% c("before_2022", "2022_onward"))) {
+  stop("Unexpected or missing period labels were found in the long-format data.")
+}
+if (anyDuplicated(long_raw[c("station_id", "date", "period", "parameter")]) > 0) {
+  stop("Duplicate station/date/period/parameter rows found; resolve duplicates before pivoting.")
+}
+
+clarity <- long_raw %>%
+  select(station_id, date, period, parameter, value) %>%
+  tidyr::pivot_wider(names_from = parameter, values_from = value) %>%
+  left_join(station_info, by = "station_id") %>%
+  mutate(
+    period = factor(period, levels = c("before_2022", "2022_onward")),
     month = lubridate::month(date),
     season = factor(
       if_else(month %in% 5:10, "wet", "dry"),
       levels = c("dry", "wet")
-    )
-  ) %>%
-  left_join(station_info, by = "station_id") %>%
-  mutate(
-    secchi_clean = if_else(secchi < 0.10, NA_real_, secchi),
+    ),
+    secchi_clean = if_else(!is.na(secchi) & secchi < 0.10,
+                           NA_real_, secchi),
     period_label = factor(
-      period, levels = period_levels,
+      period,
+      levels = c("before_2022", "2022_onward"),
       labels = c("Before 2022", "2022 onward")
     ),
     station_lab = forcats::fct_reorder(
-      paste0(station_id, " (", dist_km, " km)"), dist_km
+      paste0("TCEQMAIN-", station_id, " (", dist_km, " km)"), dist_km
     )
   )
 
 if (any(is.na(clarity$dist_km))) {
-  stop("One or more station IDs do not match the station distance lookup.")
+  stop("A station distance is missing after joining the station lookup.")
+}
+if (any(clarity$tss <= 0, na.rm = TRUE)) {
+  stop("Non-positive TSS values were found; review before log-transforming TSS.")
 }
 
-cat("Rows:", nrow(clarity), "\n")
+cat("Rows after reshaping:", nrow(clarity), "\n")
 cat("TSS observations:", sum(!is.na(clarity$tss)), "\n")
 cat("Secchi observations before screening:", sum(!is.na(clarity$secchi)), "\n")
 cat("Secchi observations after screening:", sum(!is.na(clarity$secchi_clean)), "\n")
@@ -146,7 +171,7 @@ knitr::kable(secchi_flagged, caption = "Secchi observations below 0.10 m")
 
 # Exploratory summaries and plots
 
-```{r descriptive-summary}
+```{r summaries}
 summary_by_station <- clarity %>%
   group_by(station_id, dist_km, period) %>%
   summarize(
@@ -159,7 +184,19 @@ summary_by_station <- clarity %>%
   ) %>%
   arrange(dist_km, period)
 
+period_summary <- clarity %>%
+  group_by(period_label) %>%
+  summarize(
+    n_tss = sum(!is.na(tss)),
+    tss_median_mg_l = median(tss, na.rm = TRUE),
+    n_secchi = sum(!is.na(secchi_clean)),
+    secchi_median_m = median(secchi_clean, na.rm = TRUE),
+    .groups = "drop"
+  )
+
 readr::write_csv(summary_by_station, "results/summary_by_station.csv")
+readr::write_csv(period_summary, "results/period_summary.csv")
+knitr::kable(period_summary, digits = 3)
 knitr::kable(summary_by_station, digits = 3)
 ```
 
@@ -200,15 +237,15 @@ ggsave("results/secchi_by_period_station.png", p_secchi,
        width = 11, height = 4, dpi = 300)
 ```
 
-# Statistical methods
+# Statistical analysis
 
 ## Pooled Wilcoxon rank-sum tests
 
-Wilcoxon rank-sum tests compare the distributions of TSS and screened Secchi
-depth between periods. These non-parametric tests do not require normally
-distributed response values. Because the pooled tests treat observations as
-independent, they do not account for repeated measurements at the same station
-or seasonal variation. Interpret them alongside the mixed-effects models.
+Wilcoxon rank-sum tests compare TSS and screened Secchi depth between periods.
+These non-parametric tests do not require normally distributed response values.
+Because the pooled tests treat observations as independent, they do not account
+for repeated measurements at the same station or seasonal variation. Interpret
+them alongside the mixed-effects models.
 
 ```{r wilcoxon}
 wilcox_tss <- wilcox.test(tss ~ period, data = clarity, exact = FALSE)
@@ -217,7 +254,15 @@ wilcox_secchi <- wilcox.test(
 )
 
 wilcoxon_results <- tibble(
-  response = c("TSS (mg/L)", "Secchi depth (m)"),
+  response = c("TSS", "Secchi depth"),
+  n_before = c(
+    sum(!is.na(clarity$tss[clarity$period == "before_2022"])),
+    sum(!is.na(clarity$secchi_clean[clarity$period == "before_2022"]))
+  ),
+  n_after = c(
+    sum(!is.na(clarity$tss[clarity$period == "2022_onward"])),
+    sum(!is.na(clarity$secchi_clean[clarity$period == "2022_onward"]))
+  ),
   statistic = c(unname(wilcox_tss$statistic),
                 unname(wilcox_secchi$statistic)),
   p_value = c(wilcox_tss$p.value, wilcox_secchi$p.value)
@@ -226,129 +271,128 @@ readr::write_csv(wilcoxon_results, "results/wilcoxon_results.csv")
 knitr::kable(wilcoxon_results, digits = 4)
 ```
 
-## Mixed-effects distance-gradient models
+## Period-only mixed-effects models
 
-The models include station as a random intercept, season as a fixed-effect
-covariate, and the interaction between period and distance. The interaction
-tests whether the before–after pattern changes along the five-station distance
-gradient. TSS is log-transformed because its distribution is right-skewed.
+These models estimate the overall period association while including station as
+a random intercept. TSS is log-transformed because its distribution is
+right-skewed.
 
-```{r models}
-m_secchi <- lmer(
+```{r period-models}
+m_tss_period <- lmer(
+  log(tss) ~ period + (1 | station_id),
+  data = clarity, na.action = na.omit
+)
+m_secchi_period <- lmer(
+  secchi_clean ~ period + (1 | station_id),
+  data = clarity, na.action = na.omit
+)
+summary(m_tss_period)
+summary(m_secchi_period)
+```
+
+## Month-adjusted distance-gradient models
+
+These models include month as a categorical seasonal adjustment, station as a
+random intercept, and the interaction between period and distance. The
+period-by-distance interaction asks whether the before–after pattern changes
+along the five-station distance gradient.
+
+```{r distance-models}
+m_tss_distance <- lmer(
+  log(tss) ~ period * dist_km + factor(month) + (1 | station_id),
+  data = clarity, na.action = na.omit
+)
+m_secchi_distance <- lmer(
+  secchi_clean ~ period * dist_km + factor(month) + (1 | station_id),
+  data = clarity, na.action = na.omit
+)
+summary(m_tss_distance)
+summary(m_secchi_distance)
+```
+
+## Secchi seasonal sensitivity model
+
+This sensitivity model uses wet and dry season categories instead of month
+indicators. Wet season is May–October; dry season is November–April. The model
+checks whether the estimated period and distance patterns are sensitive to
+this broader seasonal adjustment.
+
+```{r seasonal-model}
+m_secchi_season <- lmer(
   secchi_clean ~ period * dist_km + season + (1 | station_id),
   data = clarity, na.action = na.omit
 )
-m_tss <- lmer(
-  log(tss) ~ period * dist_km + season + (1 | station_id),
-  data = clarity, na.action = na.omit
+summary(m_secchi_season)
+```
+
+## Combined model results and sample sizes
+
+The `lme4` summaries report estimates, standard errors, and t-statistics.
+They do not automatically provide denominator degrees of freedom or fixed-effect
+p-values. Interpret t-statistics cautiously; do not treat them alone as formal
+significance tests.
+
+```{r model-tables}
+model_results <- bind_rows(
+  broom.mixed::tidy(m_tss_period, effects = "fixed") %>%
+    mutate(model = "TSS period-only"),
+  broom.mixed::tidy(m_secchi_period, effects = "fixed") %>%
+    mutate(model = "Secchi period-only"),
+  broom.mixed::tidy(m_tss_distance, effects = "fixed") %>%
+    mutate(model = "TSS distance-gradient"),
+  broom.mixed::tidy(m_secchi_distance, effects = "fixed") %>%
+    mutate(model = "Secchi distance-gradient"),
+  broom.mixed::tidy(m_secchi_season, effects = "fixed") %>%
+    mutate(model = "Secchi seasonal sensitivity")
+) %>%
+  select(model, effect, term, estimate, std.error, statistic)
+
+model_sample_sizes <- tibble(
+  model = c(
+    "TSS period-only", "Secchi period-only",
+    "TSS distance-gradient", "Secchi distance-gradient",
+    "Secchi seasonal sensitivity"
+  ),
+  observations = c(
+    nobs(m_tss_period), nobs(m_secchi_period),
+    nobs(m_tss_distance), nobs(m_secchi_distance),
+    nobs(m_secchi_season)
+  )
 )
 
-summary(m_secchi)
-summary(m_tss)
-
-model_results <- bind_rows(
-  broom.mixed::tidy(m_secchi, effects = "fixed") %>%
-    mutate(response = "Secchi (m)"),
-  broom.mixed::tidy(m_tss, effects = "fixed") %>%
-    mutate(response = "log(TSS)")
-) %>%
-  select(effect, term, estimate, std.error, statistic, response)
-
 readr::write_csv(model_results, "results/model_results_clarity.csv")
+readr::write_csv(model_sample_sizes, "results/model_sample_sizes.csv")
 knitr::kable(model_results, digits = 4)
-```
-
-The `lme4` summaries report estimates, standard errors, and t statistics.
-These outputs do not automatically provide p-values for the fixed effects.
-The interaction should therefore be described cautiously rather than assigned
-a significance conclusion based only on a t statistic.
-
-## Distance-gradient plots
-
-```{r tss-gradient}
-tss_gradient <- clarity %>%
-  filter(!is.na(tss), tss > 0) %>%
-  mutate(log_tss = log10(tss)) %>%
-  group_by(station_id, dist_km, period_label) %>%
-  summarize(
-    mean_log = mean(log_tss),
-    se_log = sd(log_tss) / sqrt(n()),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    mean_tss = 10^mean_log,
-    lower = 10^(mean_log - se_log),
-    upper = 10^(mean_log + se_log)
-  )
-
-p_tss_gradient <- ggplot(
-  tss_gradient,
-  aes(period_label, mean_tss,
-      color = reorder(station_id, dist_km), group = station_id)
-) +
-  geom_point() + geom_line() +
-  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.1) +
-  scale_y_log10() +
-  labs(
-    title = "TSS Across the Station Distance Gradient",
-    x = "Period relative to 2022 permitting",
-    y = "Geometric mean TSS (mg/L; log scale)",
-    color = "Station (near to far)"
-  ) +
-  theme_classic()
-p_tss_gradient
-ggsave("results/tss_distance_interaction.png", p_tss_gradient,
-       width = 8, height = 5, dpi = 300)
-```
-
-```{r secchi-gradient}
-secchi_gradient <- clarity %>%
-  filter(!is.na(secchi_clean)) %>%
-  group_by(station_id, dist_km, period_label) %>%
-  summarize(
-    mean_secchi = mean(secchi_clean),
-    se = sd(secchi_clean) / sqrt(n()),
-    .groups = "drop"
-  )
-
-p_secchi_gradient <- ggplot(
-  secchi_gradient,
-  aes(period_label, mean_secchi,
-      color = reorder(station_id, dist_km), group = station_id)
-) +
-  geom_point() + geom_line() +
-  geom_errorbar(
-    aes(ymin = mean_secchi - se, ymax = mean_secchi + se),
-    width = 0.1
-  ) +
-  labs(
-    title = "Secchi Depth Across the Station Distance Gradient",
-    x = "Period relative to 2022 permitting",
-    y = "Mean Secchi depth (m)",
-    color = "Station (near to far)"
-  ) +
-  theme_classic()
-p_secchi_gradient
-ggsave("results/secchi_distance_interaction.png", p_secchi_gradient,
-       width = 8, height = 5, dpi = 300)
+knitr::kable(model_sample_sizes)
 ```
 
 # Interpretation
 
-The Wilcoxon comparisons in the current project results show no statistically
-clear difference between periods: the median TSS values were 19 mg/L before
-2022 and 20 mg/L from 2022 onward (p = 0.284); median Secchi depth was 0.65 m
-in both periods (p = 0.4925).
+The current pooled Wilcoxon results show no statistically clear difference
+between periods. Median TSS was 19 mg/L before 2022 and 20 mg/L from 2022
+onward (p = 0.2387). Median screened Secchi depth was 0.65 m in both periods
+(p = 0.5465).
 
-The period-by-distance terms in the saved mixed-model output are close to zero.
-The seasonal terms suggest that seasonal conditions may be relevant to water
-clarity, but seasonal variation is not evidence of an aquaculture effect.
-Because the mixed-model t statistics alone do not provide formal p-values, the
-model estimates should be interpreted with appropriate caution.
+The period-only mixed models estimate small period associations. In the
+month-adjusted distance-gradient models, the period-by-distance estimates are
+also small relative to their standard errors (log-TSS interaction estimate
+-0.00469, t = -0.330; Secchi interaction estimate 0.00364 m/km, t = 0.463).
+These results do not show a clear distance-dependent before–after pattern.
+
+The seasonal Secchi model estimates a lower Secchi depth in the wet season
+(estimate -0.1636 m, t = -2.660). Because the model output does not include
+fixed-effect p-values by default, this should be described as an estimated
+seasonal association, not as a statistically significant finding. Seasonal
+variation is not evidence of an aquaculture effect.
+
+Station medians show mixed patterns. The two nearest stations have higher TSS
+medians and lower Secchi medians after 2022, while the more distant stations
+show mixed changes. The station-level patterns are descriptive and do not
+establish causation.
 
 Taken together, the analyses do not provide clear evidence of an overall
 before–after change or a consistent distance-related pattern at the five
-selected stations. This does not establish that the farm has no effect.
+selected stations. This does not demonstrate that the farm has no effect.
 
 # Limitations
 
