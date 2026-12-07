@@ -2,20 +2,22 @@
 
 This document describes the cleaned project datasets and the relational database fields.
 
-## Cleaned long-format dataset
+## Long-format analysis dataset
 
 File: `output/tceq_clarity_long.csv`
 
-One row represents one station, collection date, and measured parameter. The cleaning script averages repeat readings for the same station/date/parameter combination.
+One row represents one station, collection date, and measured parameter. The currently uploaded analysis-ready version contains 239 rows: 122 TSS observations and 117 Secchi observations.
 
 | Field | Type | Description |
 |---|---|---|
-| `station_id` | text | TCEQMAIN monitoring-station identifier. |
+| `station_id` | text or integer | TCEQ station identifier. The current standardized file stores the numeric portion (for example, `17692`); the shell cleaning script retains the `TCEQMAIN-` prefix. |
+| `distance_from_farm_km` | numeric | Straight-line distance from the farm to the station, included in the current standardized file. The R Markdown report uses a station lookup and does not require this column. |
 | `date` | date | Sample collection date (YYYY-MM-DD). |
-| `period` | text | `before_2022` for dates before 2022; `2022_onward` for 2022 and later. |
-| `parameter` | text | TCEQ parameter label: `Total suspended solids` or `Depth; Secchi disk depth`. |
+| `parameter` | text | Standardized code in the current analysis file: `tss_mg_per_l` or `secchi_depth_m`. The shell cleaning script emits the original labels `Total suspended solids` and `Depth; Secchi disk depth`. |
 | `value` | numeric | Mean result for the station/date/parameter group. |
-| `n_values` | integer | Number of source readings included in the mean. |
+| `period` | text | `before_2022` for dates before 2022; `2022_onward` for 2022 and later. |
+
+The shell cleaning script also writes an `n_values` column recording the number of source readings averaged for each station/date/parameter. The currently uploaded six-column standardized analysis file does not include that column. The R Markdown analysis accepts either format and uses the station/date/period/parameter/value fields.
 
 ## Cleaned wide-format dataset
 
