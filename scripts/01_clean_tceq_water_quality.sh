@@ -101,7 +101,7 @@ printf '%s,%s,%s,%s,%s\n' "$ps" "$pd" "$pp" "$tss" "$secchi" >> output/tceq_clar
 grep -v '^,,,,$' output/tceq_clarity_wide.csv > output/tmp.csv && mv output/tmp.csv output/tceq_clarity_wide.csv
 
 # --- clean up intermediates ---
-rm -f output/results_fixed.csv output/extract.csv output/filtered.csv output/labeled.csv output/sorted.csv
+rm -f output/results_fixed.csv output/extract.csv output/filtered.csv output/labeled.csv output/sorted.csv output/long_sorted.tmp
 
 echo "Done. Rows in wide table (excluding header):"
 tail -n +2 output/tceq_clarity_wide.csv | wc -l
