@@ -81,7 +81,7 @@ fi
 # --- Step F: build wide table (one row per station+date) ---
 echo "station_id,date,period,total_suspended_solids_mg_per_l,secchi_depth_m" > output/tceq_clarity_wide.csv
 prev=""; tss=""; secchi=""; ps=""; pd=""; pp=""
-tail -n +2 output/tceq_clarity_long.csv | sort -t, -k1,1 -k2,2 | \
+tail -n +2 output/tceq_clarity_long.csv | sort -t, -k1,1 -k2,2 > output/long_sorted.tmp
 while IFS=, read -r station date period param value nvals; do
   key="$station|$date"
   if [ "$key" != "$prev" ] && [ -n "$prev" ]; then
@@ -94,7 +94,7 @@ while IFS=, read -r station date period param value nvals; do
     "Depth; Secchi disk depth") secchi="$value" ;;
   esac
   prev="$key"
-done
+done < output/long_sorted.tmp
 printf '%s,%s,%s,%s,%s\n' "$ps" "$pd" "$pp" "$tss" "$secchi" >> output/tceq_clarity_wide.csv
 
 # remove any stray blank row

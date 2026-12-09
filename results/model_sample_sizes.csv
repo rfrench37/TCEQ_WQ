@@ -1,0 +1,6 @@
+model,observations
+TSS period-only,122
+Secchi period-only,115
+TSS distance-gradient,122
+Secchi distance-gradient,115
+Secchi seasonal sensitivity,115
